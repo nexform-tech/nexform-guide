@@ -57,7 +57,8 @@ export, or rebuild the page deliberately.
 Images and PDFs are not text. An image is created as an empty image block, then
 the bytes are uploaded and bound with `replace_image`. A file block has two
 layers, an outer view block and an inner file block; uploads and `replace_file`
-target the inner block.
+target the inner block. A media block that does not exist yet is created empty
+with the children API and then filled through the same upload-and-bind steps.
 
 Each Feishu document holds its own copy of a file. "Pointing at the source
 repository" means the publisher uploads the bytes from `files/`; Feishu has no
@@ -84,9 +85,9 @@ as a failed publish.
 
 - A table is created with at most 9 rows; add more rows one at a time.
 - Creating a text or heading block with an empty `elements` array fails.
-- Only text-like blocks (headings, paragraphs, lists, code, quotes, dividers) can
-  be inserted. Images, files, and tables are updated in place but have to be
-  added to a page in Feishu first, then exported.
+- Text-like blocks, images and files can be inserted. Media inside a grid column
+  or a table cell, and whole tables, still have to be added in Feishu first and
+  exported.
 - The tenant application can write existing document IDs but cannot create or
   move wiki nodes. New pages are created in Feishu first, then added to
   `feishu_docs.yaml`.

@@ -337,6 +337,113 @@ def _replace_file(client, doc_id, item, parsed, dry_run=False):
     return True
 
 
+def _image_dimensions(data):
+    """Intrinsic (width, height) for PNG, GIF or JPEG data, or None."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return (int.from_bytes(data[16:20], "big"),
+                int.from_bytes(data[20:24], "big"))
+    if data[:6] in (b"GIF87a", b"GIF89a") and len(data) >= 10:
+        return (int.from_bytes(data[6:8], "little"),
+                int.from_bytes(data[8:10], "little"))
+    if data[:2] == b"\xff\xd8":
+        index = 2
+        while index + 9 < len(data):
+            if data[index] != 0xFF:
+                index += 1
+                continue
+            marker = data[index + 1]
+            if marker in (0xD8, 0xD9):
+                index += 2
+                continue
+            length = int.from_bytes(data[index + 2:index + 4], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                          0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return (int.from_bytes(data[index + 7:index + 9], "big"),
+                        int.from_bytes(data[index + 5:index + 7], "big"))
+            if length < 2:
+                break
+            index += 2 + length
+    return None
+
+
+def _image_size(data, max_width=720):
+    """Display size for a new image, capped like the images already in the docs."""
+    dimensions = _image_dimensions(data)
+    if not dimensions:
+        return None
+    width, height = dimensions
+    if width <= 0 or height <= 0:
+        return None
+    if width > max_width:
+        height = max(1, round(height * max_width / width))
+        width = max_width
+    return width, height
+
+
+def _created_id(created):
+    if not created or not created[0].get("block_id"):
+        raise PublishError("Feishu did not return the block it created")
+    return created[0]["block_id"]
+
+
+def _inner_file_id(created, view_id, client, doc_id):
+    """The file block inside a newly created file view block."""
+    for block in created:
+        if block.get("block_type") == FILE and block.get("block_id"):
+            return block["block_id"]
+    view = next((block for block in created
+                 if block.get("block_id") == view_id), None)
+    if view and view.get("children"):
+        return view["children"][0]
+    # Some responses only carry the view block; read the document to find the
+    # inner file block the API created with it.
+    by_id = {block["block_id"]: block for block in client.list_blocks(doc_id)}
+    view = by_id.get(view_id) or {}
+    for child_id in view.get("children") or []:
+        if by_id.get(child_id, {}).get("block_type") == FILE:
+            return child_id
+    return ""
+
+
+def _create_media(client, doc_id, block, parent, position):
+    """Create an image or file block at `position`, upload its bytes, bind it.
+
+    Media cannot be created by the children API in one call: the block exists
+    first, then the bytes are uploaded against it and bound with replace_*.
+    """
+    data = _local_bytes(block.target)
+    if block.kind == "file":
+        response = client.create_children(
+            doc_id, parent, [{"block_type": FILE, "file": {}}], position)
+        created = response.get("children") or []
+        view_id = _created_id(created)
+        inner_id = _inner_file_id(created, view_id, client, doc_id)
+        if not inner_id:
+            raise PublishError(
+                "new file block %s has no inner file block" % view_id)
+        token = client.upload_media(
+            block.name or os.path.basename(block.target), data,
+            parent_type="docx_file", parent_node=inner_id,
+            extra={"drive_route_token": doc_id})
+        client.patch_block(doc_id, inner_id, {"replace_file": {"token": token}})
+        return view_id
+
+    response = client.create_children(
+        doc_id, parent, [{"block_type": IMAGE, "image": {}}], position)
+    created = response.get("children") or []
+    image_id = _created_id(created)
+    token = client.upload_media(
+        os.path.basename(block.target), data,
+        parent_type="docx_image", parent_node=image_id,
+        extra={"drive_route_token": doc_id})
+    patch = {"token": token, "align": 1}
+    size = _image_size(data)
+    if size:
+        patch["width"], patch["height"] = size
+    client.patch_block(doc_id, image_id, {"replace_image": patch})
+    return image_id
+
+
 def block_payload(block, shift):
     """Feishu children payload for one parsed block.
 
@@ -416,12 +523,19 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
             else:
                 parent = existing[index]["parent"] if index < len(existing) else root_id
                 position = state[parent].index(previous) + 1
-            payload = block_payload(page.blocks[parsed_index], page.heading_shift)
-            data = client.create_children(page.doc_id, parent, [payload], position)
-            created = data.get("children") or []
-            if created:
-                previous = created[0]["block_id"]
-                state[parent].insert(position, previous)
+            block = page.blocks[parsed_index]
+            if block.kind in ("image", "file"):
+                created_id = _create_media(client, page.doc_id, block, parent,
+                                           position)
+            else:
+                payload = block_payload(block, page.heading_shift)
+                data = client.create_children(page.doc_id, parent, [payload],
+                                              position)
+                created = data.get("children") or []
+                created_id = created[0]["block_id"] if created else None
+            if created_id:
+                previous = created_id
+                state[parent].insert(position, created_id)
 
     for action in sorted(
             (a for a in actions if a["action"] == "delete"),

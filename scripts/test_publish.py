@@ -165,6 +165,97 @@ class SyncMediaTest(unittest.TestCase):
                 sync_media(client, "doc", MEDIA_BLOCKS, by_id, "page")
 
 
+class MediaClient(FakeClient):
+    """A client that records the two-step creation of media blocks."""
+
+    def __init__(self, created=None, view_children=None, blocks=None):
+        super().__init__(b"")
+        self.children_calls = []
+        self._created = created
+        self._view_children = view_children
+        self._blocks = blocks or []
+
+    def create_children(self, document_id, parent, children, index=0):
+        self.children_calls.append((parent, children, index))
+        if self._created is not None:
+            return {"children": self._created}
+        block_type = children[0]["block_type"]
+        if block_type == publish.FILE:
+            view = {"block_id": "view-new", "block_type": 33}
+            if self._view_children is not None:
+                view["children"] = self._view_children
+            return {"children": [view]}
+        return {"children": [{"block_id": "block-new",
+                              "block_type": block_type}]}
+
+    def list_blocks(self, document_id):
+        return self._blocks
+
+
+PNG_1440x900 = (b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR"
+                + (1440).to_bytes(4, "big") + (900).to_bytes(4, "big"))
+
+
+class CreateMediaTest(unittest.TestCase):
+    def run_insert(self, block, client, existing=None, data=b"data"):
+        page = types.SimpleNamespace(doc_id="doc", blocks=[block],
+                                     heading_shift=0)
+        actions = [{"action": "insert", "index": 0, "parsed": 0}]
+        root = {"block_id": "root", "block_type": 1, "children": []}
+        with mock.patch.object(publish, "_local_bytes", return_value=data):
+            publish._execute(client, page, "page", actions, existing or [],
+                             {"root": root}, "root")
+
+    def test_a_file_is_created_uploaded_and_bound(self):
+        client = MediaClient(created=[
+            {"block_id": "view-new", "block_type": 33},
+            {"block_id": "inner-new", "block_type": 23},
+        ])
+        self.run_insert(Block("file", name="a.pdf", target="files/a.pdf"),
+                        client)
+        self.assertEqual(client.children_calls, [
+            ("root", [{"block_type": 23, "file": {}}], 0)])
+        self.assertEqual(client.uploads, [("a.pdf", "docx_file", "inner-new")])
+        self.assertEqual(client.patched,
+                         [("inner-new",
+                           {"replace_file": {"token": "new-token"}})])
+
+    def test_the_inner_file_block_is_read_when_the_response_omits_it(self):
+        client = MediaClient(view_children=[], blocks=[
+            {"block_id": "root", "block_type": 1, "children": ["view-new"]},
+            {"block_id": "view-new", "block_type": 33,
+             "children": ["inner-new"]},
+            {"block_id": "inner-new", "block_type": 23,
+             "file": {"name": "a.pdf"}},
+        ])
+        self.run_insert(Block("file", name="a.pdf", target="files/a.pdf"),
+                        client)
+        self.assertEqual(client.uploads, [("a.pdf", "docx_file", "inner-new")])
+
+    def test_an_image_is_uploaded_and_sized_to_the_page_width(self):
+        client = MediaClient()
+        self.run_insert(Block("image", target="assets/images/p/a.png"),
+                        client, data=PNG_1440x900)
+        self.assertEqual(client.uploads,
+                         [("a.png", "docx_image", "block-new")])
+        self.assertEqual(client.patched, [("block-new", {"replace_image": {
+            "token": "new-token", "align": 1, "width": 720, "height": 450}})])
+
+    def test_a_missing_local_copy_is_refused(self):
+        client = MediaClient()
+        page = types.SimpleNamespace(doc_id="doc", blocks=[
+            Block("file", name="a.pdf", target="files/a.pdf")],
+            heading_shift=0)
+        root = {"block_id": "root", "block_type": 1, "children": []}
+        with mock.patch.object(publish, "_local_bytes",
+                               side_effect=PublishError("missing")):
+            with self.assertRaises(PublishError):
+                publish._execute(client, page, "page",
+                                 [{"action": "insert", "index": 0,
+                                   "parsed": 0}], [], {"root": root}, "root")
+        self.assertEqual(client.children_calls, [])
+
+
 class ExecuteTest(unittest.TestCase):
     def test_a_block_without_children_does_not_crash(self):
         root = {"block_id": "root", "block_type": 1, "children": None}
