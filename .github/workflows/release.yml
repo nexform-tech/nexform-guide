@@ -1,5 +1,5 @@
 # Release caller for a NexForm repository.
-# The central workflow owns versioning, tags, and GitHub Releases. This repository
+# The shared workflow owns versioning, tags, and GitHub Releases. This repository
 # owns build and publish jobs, if it ships anything.
 name: Release
 
@@ -10,18 +10,15 @@ on:
       - master
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: write # create the tag and the GitHub release
+  issues: write # comment on released issues
+  pull-requests: write # comment on released pull requests
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: false # never cancel a release mid-flight
 
 jobs:
   release:
-    uses: nexform-tech/nexform-skills/.github/workflows/release.yml@v0
-    # Uncomment to keep semantic-release's 1.0.0 first release instead of the
-    # bootstrapped 0.x line.
-    # with:
-    #   initial-version: ""
+    # Pin to a moving major tag (`@v1`), or to a commit SHA for maximum safety.
+    uses: nexform-tech/workflows/.github/workflows/release.yml@v1
