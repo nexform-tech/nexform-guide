@@ -22,8 +22,10 @@ workflow runs it on `main`.
 
 1. **source sync** (`scripts/sync_files.py`, `.github/workflows/sync-files.yml`)
    copies the files listed in `files.yaml` from the owning repositories, or from
-   release assets, commits the changed copies, and runs nightly, on demand, and
-   on `repository_dispatch` from the source repositories.
+   release assets, and commits the changed copies. It runs nightly and on demand;
+   it also accepts a `docs-updated` `repository_dispatch`, which no source
+   repository sends yet, so a new PDF reaches Feishu within a day rather than
+   immediately.
 2. **publish** (`scripts/publish.py`, `.github/workflows/publish.yml`) renders
    `pages/*.md` into Feishu blocks and updates the existing documents in place.
    The workflow runs on pushes to `main` that touch `pages/`, `assets/`,
