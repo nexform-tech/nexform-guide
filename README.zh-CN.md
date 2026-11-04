@@ -7,8 +7,9 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 
 ## 当前状态
 
-仓库骨架阶段。目录结构、页面映射和规则已经就位，把现有飞书页面导出成 Markdown
-以及发布流水线还没有实现。在流水线上线前，飞书页面仍按原来的方式维护。
+四个页面已经导出到 `pages/`，块映射在 `.feishu/blocks/`。导出脚本可用；发布流水线
+和 PDF 源同步还没有实现。在它们上线前，飞书里的改动不会自动进仓库，需要手动跑一次
+导出再提交差异。
 
 ## 仓库结构
 
@@ -44,10 +45,17 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 npx --yes markdownlint-cli2@0.23.3 "**/*.md"
 ```
 
-同步脚本落地后，用下面的命令跑测试：
+运行脚本测试：
 
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+把飞书页面导出到 `pages/`、`.feishu/blocks/` 和 `assets/images/`：
+
+```bash
+set -a; . ~/.config/feishu.env; set +a
+python3 scripts/export.py [--page litearm-se]
 ```
 
 ## 文档
