@@ -69,6 +69,10 @@ python3 scripts/publish.py --dry-run
 python3 scripts/publish.py [--page litearm-se]
 ```
 
+`Publish` 工作流会在改动 `pages/`、`assets/`、`files/` 或 `feishu_docs.yaml` 的
+push 上运行同一个脚本；也可以手动触发并勾选 dry run。凭据取自仓库 secrets
+`FEISHU_APP_ID` 和 `FEISHU_APP_SECRET`。
+
 从源仓库复制 `files/` 里的 PDF 和安装包（设置 `GITHUB_TOKEN` 可提高 API 限额）：
 
 ```bash
