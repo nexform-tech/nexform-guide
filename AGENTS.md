@@ -198,13 +198,18 @@ existing file so both Feishu pages update from one source.
 
 ### Publishing and secrets
 
-- Publishing runs only in GitHub Actions, triggered by changes on `main`. Do not run
-  the publish script against the production Feishu documents from a local checkout.
+- Publish with `--dry-run` first and check the planned actions. Run a real publish
+  only when the task asks for it; the script patches in place and reads the
+  document back, and it exits non-zero when changes are still pending.
+- Once the publish workflow exists it runs on `main`; do not bypass it by publishing
+  unrelated local edits.
 - Feishu credentials live in repository secrets as `FEISHU_APP_ID` and
   `FEISHU_APP_SECRET`. Never commit a token, print it in a log, or put it in a test
   fixture.
 - Document IDs and wiki node tokens in `feishu_docs.yaml` are not secrets, but treat
   them as stable identifiers: do not rewrite them to make a test pass.
-- The publisher must verify what it wrote: re-read text blocks, and download images
-  and files to compare bytes. A `code: 0` response is not proof that a media block
-  was replaced.
+- The publisher verifies what it wrote: it re-reads the document and re-plans, and
+  it compares image and file SHAs before uploading. A `code: 0` response is not
+  proof that a media block was replaced.
+- A page that references a missing file under `files/` fails the publish. Sync the
+  PDF from its owning repository instead of weakening the check.

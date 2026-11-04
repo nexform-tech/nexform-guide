@@ -1,0 +1,94 @@
+"""Offline tests for the block description and payload building."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from markdown_parse import Block  # noqa: E402
+from publish import PublishError, block_payload, describe  # noqa: E402
+
+
+def text_block(block_id, content, parent="root", children=None, block_type=2):
+    return {
+        "block_id": block_id,
+        "block_type": block_type,
+        "parent_id": parent,
+        "children": children or [],
+        "text": {"elements": [{"text_run": {"content": content,
+                                           "text_element_style": {}}}]},
+    }
+
+
+class DescribeTest(unittest.TestCase):
+    def test_empty_paragraphs_are_not_part_of_the_page(self):
+        root = {"block_id": "root", "block_type": 1, "children": ["a", "empty", "b"]}
+        blocks = [root, text_block("a", "第一段。"), text_block("empty", ""),
+                  text_block("b", "第二段。")]
+        entries, _ = describe(blocks, "root", 0, "page")
+        self.assertEqual([entry["text"] for entry in entries],
+                         ["第一段。", "第二段。"])
+
+    def test_file_view_is_named_after_its_inner_file(self):
+        root = {"block_id": "root", "block_type": 1, "children": ["view"]}
+        view = {"block_id": "view", "block_type": 33, "parent_id": "root",
+                "children": ["file"], "view": {"view_type": 1}}
+        inner = {"block_id": "file", "block_type": 23, "parent_id": "view",
+                 "file": {"name": "手册.pdf", "token": "tok"}}
+        entries, _ = describe([root, view, inner], "root", 0, "page")
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["kind"], "file")
+        self.assertEqual(entries[0]["name"], "手册.pdf")
+        self.assertEqual(entries[0]["target"], "files/手册.pdf")
+
+    def test_callout_reads_as_a_quote(self):
+        root = {"block_id": "root", "block_type": 1, "children": ["callout"]}
+        callout = {"block_id": "callout", "block_type": 19, "parent_id": "root",
+                   "children": ["c1", "c2"], "callout": {"emoji_id": "bulb"}}
+        blocks = [root, callout, text_block("c1", "第一行", "callout"),
+                  text_block("c2", "第二行", "callout")]
+        entries, _ = describe(blocks, "root", 0, "page")
+        self.assertEqual(entries[0]["kind"], "quote")
+        self.assertEqual(entries[0]["text"], "第一行\n\n第二行")
+
+    def test_heading_level_includes_the_shift(self):
+        root = {"block_id": "root", "block_type": 1, "children": ["h"]}
+        heading = {"block_id": "h", "block_type": 4, "parent_id": "root",
+                   "heading2": {"elements": [{"text_run": {"content": "一节"}}]}}
+        entries, _ = describe([root, heading], "root", -1, "page")
+        self.assertEqual((entries[0]["kind"], entries[0]["level"]),
+                         ("heading", 2))
+
+
+class PayloadTest(unittest.TestCase):
+    def test_heading_respects_the_shift(self):
+        payload = block_payload(Block("heading", text="标题", level=2), 0)
+        self.assertEqual(payload["block_type"], 4)
+        self.assertIn("heading2", payload)
+
+    def test_paragraph(self):
+        payload = block_payload(Block("paragraph", text="正文。"), 0)
+        self.assertEqual(payload["block_type"], 2)
+        self.assertEqual(
+            payload["text"]["elements"][0]["text_run"]["content"], "正文。")
+
+    def test_code_keeps_its_language(self):
+        payload = block_payload(Block("code", text="ls", language="bash"), 0)
+        self.assertEqual(payload["block_type"], 14)
+        self.assertEqual(payload["code"]["style"]["language"], 7)
+
+    def test_divider(self):
+        self.assertEqual(block_payload(Block("divider"), 0), {"block_type": 22})
+
+    def test_media_insertion_is_refused(self):
+        with self.assertRaises(PublishError):
+            block_payload(Block("image", target="assets/a.png"), 0)
+
+    def test_heading_level_below_one_is_refused(self):
+        with self.assertRaises(PublishError):
+            block_payload(Block("heading", text="x", level=1), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

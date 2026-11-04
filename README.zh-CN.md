@@ -7,9 +7,9 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 
 ## 当前状态
 
-四个页面已经导出到 `pages/`，块映射在 `.feishu/blocks/`。导出脚本可用；发布流水线
-和 PDF 源同步还没有实现。在它们上线前，飞书里的改动不会自动进仓库，需要手动跑一次
-导出再提交差异。
+四个页面已经导出到 `pages/`，块映射在 `.feishu/blocks/`。导出和发布脚本都已可用：
+发布会原地更新现有文档，并在报告成功前回读核对。PDF 源同步和发布用的 CI 流水线还
+没有实现，因此 `files/` 目前是空的，W1 页面在 PDF 有本地副本之前无法发布。
 
 ## 仓库结构
 
@@ -56,6 +56,13 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 ```bash
 set -a; . ~/.config/feishu.env; set +a
 python3 scripts/export.py [--page litearm-se]
+```
+
+把页面发布回飞书。先用 `--dry-run` 看计划改动；真正发布后脚本会回读文档自检：
+
+```bash
+python3 scripts/publish.py --dry-run
+python3 scripts/publish.py [--page litearm-se]
 ```
 
 ## 文档

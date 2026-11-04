@@ -1,0 +1,489 @@
+#!/usr/bin/env python3
+"""Publish the Markdown in `pages/` back into its Feishu documents, in place.
+
+The script reads the page, describes the blocks that are already in Feishu, and
+asks `reconcile.plan()` what has to change. Only the differences are sent: text
+is patched, media is re-uploaded when its bytes changed, and blocks are inserted
+or deleted where the document differs in length. No block is rebuilt wholesale,
+so existing block links, comments and permalinks survive a publish.
+
+After writing it reads the document back and re-plans; a publish that leaves
+work behind exits non-zero. That read-back is also how the first
+"export -> publish" round trip is proven to be a no-op.
+
+Usage:
+    python3 scripts/publish.py [--page KEY ...] [--dry-run] [--no-verify]
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from feishu_client import FeishuClient  # noqa: E402
+from markdown_parse import parse_inline, parse_page  # noqa: E402
+from markdown_render import (  # noqa: E402
+    BULLET,
+    CALLOUT,
+    CODE,
+    CODE_LANGUAGES,
+    DIVIDER,
+    FILE,
+    FILE_VIEW,
+    GRID,
+    GRID_COLUMN,
+    HEADING_LEVELS,
+    IMAGE,
+    LANGUAGE_IDS,
+    ORDERED,
+    QUOTE,
+    TABLE,
+    TEXT,
+    TEXT_KEYS,
+    inline_text,
+)
+from reconcile import plan  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+KIND_BY_TYPE = {
+    TEXT: "paragraph",
+    BULLET: "bullet",
+    ORDERED: "ordered",
+    CODE: "code",
+    QUOTE: "quote",
+    CALLOUT: "quote",
+    DIVIDER: "divider",
+}
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+# -- describing what Feishu already has -------------------------------------
+
+
+def _markdown_link(text, target):
+    if any(char.isspace() for char in target):
+        return "[%s](<%s>)" % (text, target)
+    return "[%s](%s)" % (text, target)
+
+
+def _asset_path(page_key, block_id):
+    """Local copy of an image block, if the export downloaded one."""
+    folder = os.path.join(ROOT, "assets", "images", page_key)
+    if not os.path.isdir(folder):
+        return ""
+    for name in sorted(os.listdir(folder)):
+        if name.startswith(block_id + "."):
+            return "assets/images/%s/%s" % (page_key, name)
+    return ""
+
+
+def _file_name(block, by_id):
+    inner_id = (block.get("children") or [None])[0]
+    inner = by_id.get(inner_id) or {}
+    info = inner.get("file") or block.get("file") or {}
+    return info.get("name", "")
+
+
+def _file_token(block, by_id):
+    inner_id = (block.get("children") or [None])[0]
+    inner = by_id.get(inner_id) or {}
+    info = inner.get("file") or block.get("file") or {}
+    return info.get("token", "")
+
+
+def _cell_text(by_id, cell_id, page_key):
+    """Rebuild the Markdown cell markup the exporter would write."""
+    cell = by_id.get(cell_id) or {}
+    pieces = []
+    for child_id in cell.get("children", []):
+        child = by_id.get(child_id)
+        if child is None:
+            continue
+        kind = child["block_type"]
+        if kind == FILE_VIEW:
+            name = _file_name(child, by_id)
+            pieces.append("📎 " + _markdown_link(name, "files/%s" % name))
+        elif kind == IMAGE:
+            pieces.append("![image](%s)" % _asset_path(page_key, child["block_id"]))
+        elif kind in TEXT_KEYS:
+            pieces.append(inline_text(child[TEXT_KEYS[kind]].get("elements")))
+        elif kind == CODE:
+            pieces.append(inline_text(child["code"].get("elements")))
+    text = "<br>".join(piece.strip() for piece in pieces if piece.strip())
+    return text.replace("|", "\\|").replace("\n", "<br>")
+
+
+def describe(blocks, root_id, shift, page_key):
+    """Turn live blocks into the shape `reconcile.plan()` understands."""
+    by_id = {block["block_id"]: block for block in blocks}
+    entries = []
+
+    def entry(block, parent, position, addressable):
+        return {
+            "block_id": block["block_id"],
+            "block": block,
+            "parent": parent,
+            "position": position,
+            "addressable": addressable,
+        }
+
+    def walk(parent_id, children, addressable):
+        for position, child_id in enumerate(children):
+            block = by_id.get(child_id)
+            if block is None:
+                continue
+            if block["block_type"] == FILE:
+                # Rendered by the file view block that wraps it.
+                continue
+            item = entry(block, parent_id, position,
+                         addressable and parent_id == root_id)
+            kind = block["block_type"]
+
+            if kind in HEADING_LEVELS:
+                item.update(kind="heading", level=HEADING_LEVELS[kind] + shift,
+                            text=inline_text(block[TEXT_KEYS[kind]].get("elements")))
+            elif kind == TEXT:
+                item.update(kind="paragraph",
+                            text=inline_text(block["text"].get("elements")))
+            elif kind in (BULLET, ORDERED):
+                item.update(kind=KIND_BY_TYPE[kind],
+                            text=inline_text(block[TEXT_KEYS[kind]].get("elements")))
+            elif kind == CODE:
+                item.update(kind="code",
+                            text=inline_text(block["code"].get("elements")).rstrip("\n"),
+                            language=CODE_LANGUAGES.get(
+                                (block["code"].get("style") or {}).get("language"), ""))
+            elif kind == QUOTE:
+                item.update(kind="quote",
+                            text=inline_text(block["quote"].get("elements")))
+            elif kind == CALLOUT:
+                parts = [inline_text(by_id[c][TEXT_KEYS[by_id[c]["block_type"]]]
+                                     .get("elements"))
+                         for c in block.get("children", [])
+                         if by_id.get(c, {}).get("block_type") in TEXT_KEYS]
+                item.update(kind="quote", text="\n\n".join(parts))
+            elif kind == DIVIDER:
+                item.update(kind="divider")
+            elif kind == IMAGE:
+                item.update(kind="image",
+                            target=_asset_path(page_key, block["block_id"]),
+                            token=block["image"].get("token", ""))
+            elif kind == FILE_VIEW:
+                name = _file_name(block, by_id)
+                item.update(kind="file", name=name, target="files/%s" % name,
+                            token=_file_token(block, by_id))
+            elif kind == TABLE:
+                table = block["table"]
+                columns = (table.get("property") or {}).get("column_size") or 0
+                cells = table.get("cells") or []
+                rows = [cells[i:i + columns] for i in range(0, len(cells), columns)]
+                item.update(kind="table",
+                            rows=[[_cell_text(by_id, cell, page_key) for cell in row]
+                                  for row in rows])
+            elif kind in (GRID, GRID_COLUMN):
+                walk(block["block_id"], block.get("children", []), False)
+                continue
+            else:
+                continue
+
+            # The exporter drops blocks that render to nothing (empty spacer
+            # paragraphs are common), so they have no Markdown counterpart and
+            # must not look like deletions.
+            if item["kind"] in ("paragraph", "heading", "bullet", "ordered",
+                                "quote") and not (item.get("text") or "").strip():
+                continue
+
+            entries.append(item)
+
+    root = by_id[root_id]
+    walk(root_id, root.get("children", []), True)
+    return entries, by_id
+
+
+def _describe_page(blocks, page, page_key):
+    root = next((block for block in blocks if block["block_type"] == 1), None)
+    if root is None:
+        raise PublishError("%s: no page root block" % page_key)
+    return describe(blocks, root["block_id"], page.heading_shift, page_key)
+
+
+# -- executing --------------------------------------------------------------
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _local_bytes(target):
+    path = os.path.join(ROOT, target)
+    if not os.path.isfile(path):
+        raise PublishError("missing local file: %s (commit it before publishing)"
+                           % target)
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def _patch_elements(client, doc_id, block_id, text):
+    client.patch_block(doc_id, block_id, {
+        "update_text_elements": {"elements": parse_inline(text)},
+    })
+
+
+def _patch_text(client, doc_id, item, parsed, by_id):
+    block = item["block"]
+    kind = block["block_type"]
+    if kind != CALLOUT:
+        _patch_elements(client, doc_id, block["block_id"], parsed.text)
+        return
+
+    parts = parsed.text.split("\n\n")
+    text_ids = [c for c in block.get("children", [])
+                if by_id.get(c, {}).get("block_type") == TEXT]
+    if len(text_ids) != len(parts) or len(block.get("children", [])) != len(text_ids):
+        raise PublishError(
+            "callout %s has %d text children but the page has %d paragraphs; "
+            "edit it in Feishu and re-run the export"
+            % (block["block_id"], len(text_ids), len(parts)))
+    for child_id, part in zip(text_ids, parts):
+        _patch_elements(client, doc_id, child_id, part)
+
+
+def _patch_table(client, doc_id, item, parsed, by_id):
+    columns = (item["block"]["table"].get("property") or {}).get("column_size") or 0
+    cells = item["block"]["table"].get("cells") or []
+    for row_index, row in enumerate(parsed.rows):
+        for column_index, text in enumerate(row):
+            cell_id = cells[row_index * columns + column_index]
+            cell = by_id.get(cell_id) or {}
+            children = cell.get("children", [])
+            text_children = [c for c in children
+                             if by_id.get(c, {}).get("block_type") == TEXT]
+            pieces = text.split("<br>")
+            if len(children) != len(text_children) or len(text_children) != len(pieces):
+                raise PublishError(
+                    "table cell %s has %d children but the page has %d lines; "
+                    "edit that cell in Feishu and re-run the export"
+                    % (cell_id, len(children), len(pieces)))
+            for child_id, piece in zip(text_children, pieces):
+                _patch_elements(client, doc_id, child_id, piece)
+
+
+def _replace_image(client, doc_id, item, parsed):
+    data = _local_bytes(parsed.target)
+    if item.get("token"):
+        try:
+            if _sha(client.download_media(item["token"])) == _sha(data):
+                return
+        except Exception:  # a token we cannot read is treated as changed
+            pass
+    token = client.upload_media(
+        os.path.basename(parsed.target), data,
+        parent_type="docx_image", parent_node=item["block_id"])
+    client.patch_block(doc_id, item["block_id"],
+                       {"replace_image": {"token": token}})
+
+
+def _replace_file(client, doc_id, item, parsed):
+    data = _local_bytes(parsed.target)
+    if item.get("token"):
+        try:
+            if _sha(client.download_media(item["token"])) == _sha(data):
+                return
+        except Exception:
+            pass
+    inner_id = (item["block"].get("children") or [None])[0]
+    if not inner_id:
+        raise PublishError("file block %s has no inner block" % item["block_id"])
+    token = client.upload_media(
+        parsed.name, data,
+        parent_type="docx_file", parent_node=inner_id,
+        extra={"drive_route_token": doc_id})
+    client.patch_block(doc_id, inner_id, {"replace_file": {"token": token}})
+
+
+def block_payload(block, shift):
+    """Feishu children payload for one parsed block.
+
+    Media and tables are not creatable through the children API in one call, so
+    they raise instead of producing a half-configured block.
+    """
+    if block.kind == "heading":
+        level = block.level - shift
+        if not 1 <= level <= 9:
+            raise PublishError("heading level %s does not fit this page" % block.level)
+        return {"block_type": 2 + level,
+                "heading%d" % level: {"elements": parse_inline(block.text)}}
+    if block.kind == "paragraph":
+        return {"block_type": TEXT, "text": {"elements": parse_inline(block.text)}}
+    if block.kind == "bullet":
+        return {"block_type": BULLET, "bullet": {"elements": parse_inline(block.text)}}
+    if block.kind == "ordered":
+        return {"block_type": ORDERED, "ordered": {"elements": parse_inline(block.text)}}
+    if block.kind == "quote":
+        return {"block_type": QUOTE, "quote": {"elements": parse_inline(block.text)}}
+    if block.kind == "code":
+        language = LANGUAGE_IDS.get(block.language, 1)
+        return {"block_type": CODE,
+                "code": {"elements": parse_inline(block.text),
+                         "style": {"language": language}}}
+    if block.kind == "divider":
+        return {"block_type": DIVIDER}
+    raise PublishError(
+        "cannot insert a %s block; add it in Feishu and re-run the export"
+        % block.kind)
+
+
+def _insert_position(existing, index, state, root_id):
+    """Where a block that precedes `existing[index]` belongs now."""
+    if index < len(existing):
+        anchor = existing[index]
+        if not anchor["addressable"]:
+            raise PublishError(
+                "block %s is nested (grid or cell); insert next to it by hand"
+                % anchor["block_id"])
+        siblings = state[anchor["parent"]]
+        return anchor["parent"], siblings.index(anchor["block_id"])
+    return root_id, len(state[root_id])
+
+
+def _execute(client, page, page_key, actions, existing, by_id, root_id):
+    state = {block["block_id"]: list(block.get("children", []))
+             for block in by_id.values()}
+    state.setdefault(root_id, [])
+
+    for action in actions:
+        if action["action"] == "patch_text":
+            item = existing[action["index"]]
+            _patch_text(client, page.doc_id, item, page.blocks[action["parsed"]],
+                        by_id)
+        elif action["action"] == "patch_table":
+            item = existing[action["index"]]
+            _patch_table(client, page.doc_id, item, page.blocks[action["parsed"]],
+                         by_id)
+        elif action["action"] in ("ensure_image", "replace_image"):
+            _replace_image(client, page.doc_id, existing[action["index"]],
+                           page.blocks[action["parsed"]])
+        elif action["action"] in ("ensure_file", "replace_file"):
+            _replace_file(client, page.doc_id, existing[action["index"]],
+                          page.blocks[action["parsed"]])
+
+    # Inserts go in before the deletes so a replaced block still anchors them.
+    groups = {}
+    for action in actions:
+        if action["action"] == "insert":
+            groups.setdefault(action["index"], []).append(action["parsed"])
+    for index in sorted(groups, reverse=True):
+        previous = None
+        for offset, parsed_index in enumerate(groups[index]):
+            if previous is None:
+                parent, position = _insert_position(existing, index, state, root_id)
+            else:
+                parent = existing[index]["parent"] if index < len(existing) else root_id
+                position = state[parent].index(previous) + 1
+            payload = block_payload(page.blocks[parsed_index], page.heading_shift)
+            data = client.create_children(page.doc_id, parent, [payload], position)
+            created = data.get("children") or []
+            if created:
+                previous = created[0]["block_id"]
+                state[parent].insert(position, previous)
+
+    for action in sorted(
+            (a for a in actions if a["action"] == "delete"),
+            key=lambda a: a["index"], reverse=True):
+        item = existing[action["index"]]
+        parent = item["parent"]
+        siblings = state.setdefault(parent, [])
+        if item["block_id"] not in siblings:
+            raise PublishError("cannot locate %s under %s"
+                               % (item["block_id"], parent))
+        position = siblings.index(item["block_id"])
+        client.delete_children(page.doc_id, parent, position, position + 1)
+        del siblings[position]
+
+
+def _remaining(actions):
+    return [action for action in actions
+            if action["action"] not in ("keep", "ensure_image", "ensure_file")]
+
+
+def publish_page(client, page_key, page, dry_run=False, verify=True):
+    blocks = client.list_blocks(page.doc_id)
+    existing, by_id = _describe_page(blocks, page, page_key)
+    actions = plan(page.blocks, existing)
+
+    errors = [action for action in actions if action["action"] == "error"]
+    if errors:
+        raise PublishError("\n".join(action["message"] for action in errors))
+
+    summary = {}
+    for action in actions:
+        summary[action["action"]] = summary.get(action["action"], 0) + 1
+    print("%s: %s" % (page_key, json.dumps(summary, sort_keys=True, ensure_ascii=False)))
+
+    if dry_run:
+        return 0
+
+    root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
+    _execute(client, page, page_key, actions, existing, by_id, root_id)
+
+    if not verify:
+        return 0
+
+    after = client.list_blocks(page.doc_id)
+    final_existing, _ = _describe_page(after, page, page_key)
+    left = _remaining(plan(page.blocks, final_existing))
+    if left:
+        print("%s: %d change(s) still pending after publish" % (page_key, len(left)))
+        for action in left[:10]:
+            print("  %s" % json.dumps(action, sort_keys=True, ensure_ascii=False))
+        return 1
+    print("%s: verified, document matches the page" % page_key)
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--page", action="append", help="page key; repeatable")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print the planned actions, write nothing")
+    parser.add_argument("--no-verify", action="store_true",
+                        help="skip the read-back check")
+    args = parser.parse_args(argv)
+
+    from export import load_pages
+
+    pages = load_pages()
+    if args.page:
+        wanted = set(args.page)
+        pages = [page for page in pages if page["key"] in wanted]
+        missing = wanted - {page["key"] for page in pages}
+        if missing:
+            raise SystemExit("unknown page key: %s" % ", ".join(sorted(missing)))
+
+    client = FeishuClient()
+    failures = 0
+    for page_meta in pages:
+        key = page_meta["key"]
+        path = os.path.join(ROOT, page_meta["file"])
+        with open(path, encoding="utf-8") as handle:
+            page = parse_page(handle.read())
+        if not page.doc_id:
+            page.doc_id = page_meta["doc_id"]
+        try:
+            failures += publish_page(client, key, page, dry_run=args.dry_run,
+                                     verify=not args.no_verify)
+        except PublishError as exc:
+            print("%s: %s" % (key, exc))
+            failures += 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

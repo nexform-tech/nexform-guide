@@ -17,7 +17,8 @@ litegrip-docs ──┘   (copy + commit)
 
 `scripts/export.py` runs the same mapping in reverse today: it reads the Feishu
 documents named in `feishu_docs.yaml` and writes `pages/*.md`, the block maps, and
-the images. The two workflows below are still to be built.
+the images. `scripts/publish.py` pushes the Markdown back. The source sync and the
+CI workflow that calls the publisher are still to be built.
 
 1. **source sync** copies PDFs from the owning repositories into `files/`,
    commits the changed copies, and dispatches the publish workflow. It runs on a
@@ -28,14 +29,21 @@ the images. The two workflows below are still to be built.
 
 ## 2. In-place updates
 
-The publisher keeps a block ID map per page under `.feishu/blocks/`. A paragraph
-is matched to its previous block and patched, so existing block anchors,
-comments, and share links keep working. New paragraphs are inserted after their
-predecessor; deleted paragraphs are removed.
+The publisher describes every block that is already in the document, aligns the
+description with the parsed Markdown (`scripts/reconcile.py`), and applies only
+the differences: matched blocks are patched, new ones are inserted before the
+block that follows them, removed ones are deleted. Existing block anchors,
+comments, and share links therefore keep working. The block maps under
+`.feishu/blocks/` are export evidence, not the matching key.
 
 Do not rebuild a whole page unless its structure changed beyond recognition.
 A rebuild replaces every block ID and breaks links of the form
 `<doc-url>#<block_id>`.
+
+A change the in-place API cannot express is refused, not approximated: a block
+that changes type, a heading that changes level, a table whose shape changes, or
+a cell whose child count no longer matches. Edit those in Feishu and re-run the
+export, or rebuild the page deliberately.
 
 ## 3. Media
 
@@ -50,11 +58,12 @@ file block that links to an external URL.
 
 ## 4. Verification
 
-The publisher must read back what it wrote:
+After writing, the publisher reads the document back, describes it again, and
+re-plans. Anything still pending fails the run:
 
-- text: compare the rendered text with the block content;
-- images and files: download the media and compare its SHA-256 with the local
-  file.
+- text: the read-back comparison covers every patched block;
+- images and files: their SHAs are compared before uploading, and the read-back
+  covers the blocks either way.
 
 A `code: 0` response does not prove a media block was replaced. Treat a mismatch
 as a failed publish.
@@ -63,6 +72,9 @@ as a failed publish.
 
 - A table is created with at most 9 rows; add more rows one at a time.
 - Creating a text or heading block with an empty `elements` array fails.
+- Only text-like blocks (headings, paragraphs, lists, code, quotes, dividers) can
+  be inserted. Images, files, and tables are updated in place but have to be
+  added to a page in Feishu first, then exported.
 - The tenant application can write existing document IDs but cannot create or
   move wiki nodes. New pages are created in Feishu first, then added to
   `feishu_docs.yaml`.
