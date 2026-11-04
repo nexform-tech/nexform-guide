@@ -1,0 +1,27 @@
+# Page map for the Feishu documentation center.
+#
+# doc_id is the document token used by the docx API. wiki_node is recorded for
+# navigation only: the tenant application cannot create or move wiki nodes.
+# The page files are created by the export step; entries below define the map
+# the publisher will use.
+pages:
+  - key: index
+    title: NEXFORM 文档中心
+    file: pages/index.md
+    doc_id: Sfntd1709obWjSxMPH8cNWdInyg
+    wiki_node: R5z5w4Ueqizz7Ykdet4cUdp7n5b
+  - key: litearm-se
+    title: LITEARM SE 文档中心
+    file: pages/litearm-se.md
+    doc_id: G3IjdtJ7doL1s0x9KbKcnZPxnrf
+    wiki_node: RsJPwDE1Ui0aEQkGjIgcyqbwn4D
+  - key: litegrip
+    title: LiteGrip 文档中心
+    file: pages/litegrip.md
+    doc_id: OKQBdKSXIoWrIlxYmrzcWNVVnDf
+    wiki_node: WvSiwg83vioGP5k5KfncDmWhnUf
+  - key: w1
+    title: W1 文档中心
+    file: pages/w1.md
+    doc_id: XlrSdobZqoW0vExVuhlcYorXnfc
+    wiki_node: SFQAwf9oUiR9i6kVhOvcvAsYnUP
