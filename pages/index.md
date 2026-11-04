@@ -17,7 +17,7 @@ NEXFORM ROBOTICS 产品文档总入口。这里收录机械臂、夹爪与轮式
 
 ## 按产品线浏览
 
-| ![image](assets/images/index/doxcnb5brBhIFnf7iW30P7A2Pyf.png)<br>**机械臂 · LITEARM**<br>轻量化七轴机械臂，有效负载 3–5 kg，重复定位精度 ±0.1 mm。<br>[进入机械臂相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/POKMwGyC5i6njYkQ4oRcmuPVnle) | ![image](assets/images/index/doxcnaxu2uWazAEIf0ANdd6P0Vh.png)<br>**夹爪 · LiteGrip**<br>自适应两指平动夹爪，85 mm 有效行程，支持 Python / C++ / ROS 2。<br>[进入夹爪相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/HFOjwcPhMiQaV7kr99LceTkWn2f) | ![image](assets/images/index/doxcnIH6ieO2Bqt0kwUGrV6Bhje.png)<br>**轮式机器人 · W1**<br>商业级交互式具身作业机器人，430 mm 窄机身，升降 1–1.65 m。<br>[进入轮式机器人相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/IAXjwLScIiDQvjkZuBQcl6SPnim) |
+| ![image](assets/images/index/doxcnb5brBhIFnf7iW30P7A2Pyf.png)<br>**机械臂 · LITEARM**<br>轻量化七轴机械臂，有效负载 3–5 kg，重复定位精度 ±0.1 mm。<br>[浏览机械臂相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/POKMwGyC5i6njYkQ4oRcmuPVnle) | ![image](assets/images/index/doxcnaxu2uWazAEIf0ANdd6P0Vh.png)<br>**夹爪 · LiteGrip**<br>自适应两指平动夹爪，85 mm 有效行程，支持 Python / C++ / ROS 2。<br>[浏览夹爪相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/HFOjwcPhMiQaV7kr99LceTkWn2f) | ![image](assets/images/index/doxcnIH6ieO2Bqt0kwUGrV6Bhje.png)<br>**轮式机器人 · W1**<br>商业级交互式具身作业机器人，430 mm 窄机身，升降 1–1.65 m。<br>[浏览轮式机器人相关文档  →](https://pcn44ymr6k43.feishu.cn/wiki/IAXjwLScIiDQvjkZuBQcl6SPnim) |
 | --- | --- | --- |
 
 ## 快速开始
