@@ -8,8 +8,9 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 ## 当前状态
 
 四个页面已经导出到 `pages/`，块映射在 `.feishu/blocks/`。导出和发布脚本都已可用：
-发布会原地更新现有文档，并在报告成功前回读核对。PDF 源同步和发布用的 CI 流水线还
-没有实现，因此 `files/` 目前是空的，W1 页面在 PDF 有本地副本之前无法发布。
+发布会原地更新现有文档，并在报告成功前回读核对。`scripts/sync_files.py` 会把
+`files/` 里的 PDF 和安装包从各自的源仓库复制过来，每晚由工作流提交副本；发布用的
+CI 流水线还没有实现。
 
 ## 仓库结构
 
@@ -17,7 +18,8 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 | --- | --- |
 | `pages/` | 每个飞书页面对应一个 Markdown 文件，front matter 绑定文档 ID |
 | `assets/images/` | 页面引用的图片 |
-| `files/` | 从各源仓库同步过来的 PDF 副本 |
+| `files/` | 从各源仓库同步过来的 PDF 与安装包副本 |
+| `files.yaml` | 本地文件名到源仓库、路径或 release 资产的映射 |
 | `feishu_docs.yaml` | 页面、文档 ID 与 wiki 节点的映射 |
 | `.feishu/blocks/` | 每页的 block ID 映射，用于原地增量更新 |
 | `scripts/` | 导出、源文件同步与发布脚本 |
@@ -33,9 +35,11 @@ NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片
 | LITEARM SE 使用教程 | `litearm-setup` |
 | LITEARM SE 手册、图纸与尺寸图 | `litearm-docs` |
 | LiteGrip 手册、图纸与尺寸图 | `litegrip-docs` |
+| LiteARM Studio 安装包 | `litearm-studio` 的 release 资产 |
+| NEXFORM W1 产品说明书 | 暂无；本仓库持有唯一副本 |
 
-定时任务和源仓库事件会触发同步，把变化后的 PDF 复制进 `files/`，再发布到飞书对应的
-文件块。
+`files.yaml` 是同步清单；每晚的工作流把变化的文件复制进 `files/` 并提交。W1 的 PDF
+是因为 `w1-docs` 还没有副本，才从飞书一次性导进来的。
 
 ## 开发
 
@@ -63,6 +67,12 @@ python3 scripts/export.py [--page litearm-se]
 ```bash
 python3 scripts/publish.py --dry-run
 python3 scripts/publish.py [--page litearm-se]
+```
+
+从源仓库复制 `files/` 里的 PDF 和安装包（设置 `GITHUB_TOKEN` 可提高 API 限额）：
+
+```bash
+python3 scripts/sync_files.py [--dry-run] [--only <name>]
 ```
 
 ## 文档

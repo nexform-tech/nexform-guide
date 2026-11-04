@@ -17,15 +17,17 @@ litegrip-docs ──┘   (copy + commit)
 
 `scripts/export.py` runs the same mapping in reverse today: it reads the Feishu
 documents named in `feishu_docs.yaml` and writes `pages/*.md`, the block maps, and
-the images. `scripts/publish.py` pushes the Markdown back. The source sync and the
-CI workflow that calls the publisher are still to be built.
+the images. `scripts/publish.py` pushes the Markdown back. The CI workflow that
+calls the publisher is still to be built.
 
-1. **source sync** copies PDFs from the owning repositories into `files/`,
-   commits the changed copies, and dispatches the publish workflow. It runs on a
-   schedule and on `repository_dispatch` from the source repositories.
+1. **source sync** (`scripts/sync_files.py`, `.github/workflows/sync-files.yml`)
+   copies the files listed in `files.yaml` from the owning repositories, or from
+   release assets, commits the changed copies, and runs nightly, on demand, and
+   on `repository_dispatch` from the source repositories.
 2. **publish** renders `pages/*.md` into Feishu blocks and updates the existing
-   documents in place. It runs on pushes to `main` that touch `pages/`,
-   `assets/`, `files/`, `feishu_docs.yaml`, or `scripts/`.
+   documents in place. It runs locally today; the workflow will run it on pushes
+   to `main` that touch `pages/`, `assets/`, `files/`, `feishu_docs.yaml`, or
+   `scripts/`.
 
 ## 2. In-place updates
 

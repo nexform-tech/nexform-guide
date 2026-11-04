@@ -1,0 +1,81 @@
+# Copies of files owned by other repositories.
+#
+# `files/` is written by scripts/sync_files.py from this manifest: every entry
+# maps a local file name to the repository and path that owns it, or to a release
+# asset. Never edit a copy in this repository; change it at the source and let
+# the sync copy it again.
+#
+# A file that two pages reference appears once here. When a source document is
+# renamed, update the page Markdown and this manifest in the same commit.
+#
+# NEXFORM_W1产品说明书.pdf is absent on purpose: no repository owns it yet, so the
+# copy in files/ is the only one and this repository is its source.
+files:
+  LITEARM-SE机械臂使用教程.pdf:
+    repo: nexform-tech/litearm-setup
+    path: LITEARM-SE机械臂使用教程.pdf
+  LITEARM_SE产品手册.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM_SE产品手册.pdf
+  LITEARM SE软件开发手册.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM SE软件开发手册.pdf
+  LITEARM-SE末端连接件图纸.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE末端连接件图纸.pdf
+  LITEARM-SE DH参数.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE DH参数.pdf
+  机械臂专用安装底板尺寸.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/base-plate-dimensions.pdf
+  机械臂安装法兰孔位.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/mounting-flange-dimensions.pdf
+  末端安装尺寸.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/end-mounting-dimensions.pdf
+  机械臂作业运动范围及角度.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/workspace-envelope.pdf
+  机械臂下垂姿态活动范围.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/drooping-envelope.pdf
+  夹爪尺寸.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/gripper-dimensions.pdf
+  夹持器尺寸.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/holder-dimensions.pdf
+  O6灵巧手尺寸.PDF:
+    repo: nexform-tech/litearm-docs
+    path: drawings/o6-hand-dimensions.pdf
+  灵心巧手尺寸.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/lingxin-hand-dimensions.pdf
+  LiteGrip使用教程.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip使用教程.pdf
+  LiteGrip产品手册.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip产品手册.pdf
+  LiteGrip软件开发手册.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip软件开发手册.pdf
+  LiteGrip Studio操作手册.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip Studio操作手册.pdf
+  LiteGrip夹爪装配体图纸.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: drawings/gripper-assembly.pdf
+  LiteGrip夹持器装配体图纸.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: drawings/holder-assembly.pdf
+  litearm-studio-0.24.0-windows-amd64.exe:
+    repo: nexform-tech/litearm-studio
+    release: v0.24.0
+    asset: litearm-studio-0.24.0-windows-amd64.exe
+  litearm-studio_0.24.0_amd64.deb:
+    repo: nexform-tech/litearm-studio
+    release: v0.24.0
+    asset: litearm-studio_0.24.0_amd64.deb

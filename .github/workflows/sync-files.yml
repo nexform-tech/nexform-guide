@@ -1,0 +1,49 @@
+# Copies PDFs and installers from the repositories that own them into files/.
+# Runs nightly, on demand, and when a source repository sends a docs-updated
+# repository_dispatch. Only the copies change, so the commit happens on main
+# without a pull request; a run with no source change commits nothing.
+name: Sync files
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [docs-updated]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-files
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - run: pip install pyyaml
+
+      - name: Sync from source repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync_files.py
+
+      - name: Commit changed copies
+        run: |
+          if [ -z "$(git status --porcelain -- files)" ]; then
+            echo "files/ already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add files
+          git commit -m "chore: sync files from source repositories"
+          git push

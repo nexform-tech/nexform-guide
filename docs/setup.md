@@ -29,7 +29,22 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 The tests are offline: the renderer takes the block list as a fixture, so no
 Feishu credentials are needed.
 
-## 4. Export the pages
+## 4. Sync the files
+
+`files.yaml` maps every local copy to its source. The sync writes only changed
+bytes, so it is safe to run repeatedly:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) python3 scripts/sync_files.py
+python3 scripts/sync_files.py --dry-run
+python3 scripts/sync_files.py --only "LiteGrip产品手册.pdf"
+```
+
+A missing local copy makes the publish of that page fail by design. The nightly
+workflow runs the same script and commits the copies; do not edit anything under
+`files/` by hand.
+
+## 5. Export the pages
 
 ```bash
 set -a; . ~/.config/feishu.env; set +a    # FEISHU_APP_ID, FEISHU_APP_SECRET
@@ -41,7 +56,7 @@ The export writes `pages/<key>.md`, `.feishu/blocks/<key>.json`, and the images
 under `assets/images/<key>/`. It never writes to Feishu. Review the diff and
 commit it; an unchanged page produces no diff.
 
-## 5. Publish
+## 6. Publish
 
 Publishing uses the same credentials as the export. Preview first; the dry run
 only reads and prints the actions it would take:
@@ -59,7 +74,7 @@ non-zero if anything is still pending. A page that points at a missing file unde
 The GitHub Actions workflow that runs this on `main` is not wired yet; until it
 is, publish from a checkout with the commands above.
 
-## 6. Add a page
+## 7. Add a page
 
 1. Create the document in Feishu and give the application edit access.
 2. Add its `doc_id` to `feishu_docs.yaml`.
