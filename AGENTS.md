@@ -199,7 +199,9 @@ changed bytes and the nightly workflow commits them. A file a page references
 must have an entry there, and the same local name must be used by every page
 that shares it. Do not add a second copy of a PDF that already has an owning
 repository; point the page at the existing file so both Feishu pages update from
-one source.
+one source. The owning repositories no longer write to Feishu themselves: a PDF
+change reaches Feishu through the nightly sync and the `Publish` run it
+triggers.
 
 ### Publishing and secrets
 
