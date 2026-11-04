@@ -1,11 +1,11 @@
 ---
-title: LiteGrip 文档中心
+title: LiteGrip
 doc_id: OKQBdKSXIoWrIlxYmrzcWNVVnDf
 wiki_node: WvSiwg83vioGP5k5KfncDmWhnUf
 heading_shift: 0
 ---
 
-# LiteGrip 文档中心
+# LiteGrip
 
 ## 🚀 30 分钟跑通
 
@@ -79,7 +79,7 @@ Python SDK 已发布到 PyPI（pip install litegrip-python）；其余组件目�
 | ROS 2 驱动 | [litegrip-ros2](https://github.com/nexform-tech/litegrip-ros2) | ros2_control 硬件接口，ROS 2 Humble |
 | MoveIt 2 配置 | [litegrip-moveit2](https://github.com/nexform-tech/litegrip-moveit2) | demo.launch.py 演示配置，默认 dry_run |
 | URDF 模型 | [litegrip-description](https://github.com/nexform-tech/litegrip-description) | 单总控关节模型，包名 litegrip_description |
-| ROS 1 驱动 | [litegrip-ros1](https://github.com/nexform-tech/litegrip-ros1) | 占位仓库，尚无源码与文档 |
+| ROS 1 驱动 | [litegrip-ros1](https://github.com/nexform-tech/litegrip-ros1) | 占位仓库，暂无源码与文档 |
 | MuJoCo 仿真 | [litegrip-mujoco](https://github.com/nexform-tech/litegrip-mujoco) | MujocoGripper，接口与 SDK 兼容 |
 | PyBullet 仿真 | [litegrip-pybullet](https://github.com/nexform-tech/litegrip-pybullet) | GripperSim，含 sim→real / real→sim 示例 |
 | Isaac Sim 仿真 | [litegrip-isaacsim](https://github.com/nexform-tech/litegrip-isaacsim) | Isaac Sim 节点，可桥接真机 CAN |
@@ -93,4 +93,4 @@ Python SDK 已发布到 PyPI（pip install litegrip-python）；其余组件目�
 - 企业微信：技术支持群二维码随货提供，也可联系销售获取。
 - 反馈问题时请附上：产品型号与序列号、SDK 版本、Python 版本、操作系统与内核版本、CAN 接口配置、完整异常信息与堆栈。
 
-相关文档：[LITEARM SE 用户文档中心](https://pcn44ymr6k43.feishu.cn/wiki/RsJPwDE1Ui0aEQkGjIgcyqbwn4D)（机械臂本体与夹爪配合使用）。
+相关文档：[LITEARM SE 用户文档](https://pcn44ymr6k43.feishu.cn/wiki/RsJPwDE1Ui0aEQkGjIgcyqbwn4D)（机械臂本体与夹爪配合使用）。
