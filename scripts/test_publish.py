@@ -181,6 +181,32 @@ class ExecuteTest(unittest.TestCase):
         with self.assertRaises(PublishError):
             publish._patch_table(FakeClient(b""), "doc", item, parsed, by_id)
 
+    def test_a_cell_with_an_image_patches_only_its_text(self):
+        item = {"block": {"table": {"property": {"column_size": 1},
+                                     "cells": ["c1"]}}}
+        by_id = {
+            "c1": {"block_type": 32, "children": ["img", "t1", "t2"]},
+            "img": {"block_type": 27},
+            "t1": {"block_type": 2},
+            "t2": {"block_type": 2},
+        }
+        parsed = Block("table", rows=[[
+            "![image](assets/images/index/a.png)<br>**机械臂**<br>"
+            "[进入机械臂相关文档](https://example.com)"]])
+        client = FakeClient(b"")
+        publish._patch_table(client, "doc", item, parsed, by_id)
+        self.assertEqual([patched[0] for patched in client.patched],
+                         ["t1", "t2"])
+
+    def test_a_cell_with_a_missing_text_block_is_refused(self):
+        item = {"block": {"table": {"property": {"column_size": 1},
+                                     "cells": ["c1"]}}}
+        by_id = {"c1": {"block_type": 32, "children": ["t1"]},
+                 "t1": {"block_type": 2}}
+        parsed = Block("table", rows=[["第一行<br>第二行"]])
+        with self.assertRaises(PublishError):
+            publish._patch_table(FakeClient(b""), "doc", item, parsed, by_id)
+
 
 if __name__ == "__main__":
     unittest.main()

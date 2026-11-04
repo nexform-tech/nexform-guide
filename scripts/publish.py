@@ -24,7 +24,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from feishu_client import FeishuClient  # noqa: E402
-from markdown_parse import Block, parse_inline, parse_page  # noqa: E402
+from markdown_parse import (  # noqa: E402
+    FILE_RE,
+    IMAGE_RE,
+    Block,
+    parse_inline,
+    parse_page,
+)
 from markdown_render import (  # noqa: E402
     BULLET,
     CALLOUT,
@@ -255,6 +261,11 @@ def _patch_text(client, doc_id, item, parsed, by_id):
         _patch_elements(client, doc_id, child_id, part)
 
 
+def _is_media_piece(piece):
+    piece = piece.strip()
+    return bool(IMAGE_RE.match(piece) or FILE_RE.match(piece))
+
+
 def _patch_table(client, doc_id, item, parsed, by_id):
     columns = (item["block"]["table"].get("property") or {}).get("column_size") or 0
     cells = item["block"]["table"].get("cells") or []
@@ -266,16 +277,22 @@ def _patch_table(client, doc_id, item, parsed, by_id):
         for column_index, text in enumerate(row):
             cell_id = cells[row_index * columns + column_index]
             cell = by_id.get(cell_id) or {}
-            children = cell.get("children", [])
+            children = cell.get("children") or []
             text_children = [c for c in children
                              if by_id.get(c, {}).get("block_type") == TEXT]
+            # A cell may hold an image or a file next to its text; those lines
+            # have a block of their own and are not text to patch.
             pieces = text.split("<br>")
-            if len(children) != len(text_children) or len(text_children) != len(pieces):
+            media = [piece for piece in pieces if _is_media_piece(piece)]
+            text_pieces = [piece for piece in pieces if not _is_media_piece(piece)]
+            if (len(children) != len(text_children) + len(media)
+                    or len(text_children) != len(text_pieces)):
                 raise PublishError(
-                    "table cell %s has %d children but the page has %d lines; "
-                    "edit that cell in Feishu and re-run the export"
-                    % (cell_id, len(children), len(pieces)))
-            for child_id, piece in zip(text_children, pieces):
+                    "table cell %s has %d children but the page has %d text "
+                    "lines and %d media; edit that cell in Feishu and re-run "
+                    "the export" % (cell_id, len(children), len(text_pieces),
+                                    len(media)))
+            for child_id, piece in zip(text_children, text_pieces):
                 _patch_elements(client, doc_id, child_id, piece)
 
 
