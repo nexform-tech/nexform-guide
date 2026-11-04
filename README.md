@@ -64,11 +64,11 @@ Two permissions decide this, and neither one is your Feishu account.
 - It cannot join a knowledge-space member list and cannot create or move wiki
   nodes; pages are addressed by the `doc_id` in `feishu_docs.yaml`. Calls to the
   wiki-space API fail with `131006` even on pages the application can edit.
-- The application belongs to the tenant, so it keeps working after its creator
-  leaves; but it has an owner in the developer console. Transfer the application
-  before that person leaves the tenant, and reset the app secret
-  (Credentials → 重置应用密钥) if the secret is ever exposed, then update the
-  repository secret and every local copy.
+- The application belongs to the tenant rather than a personal account, so it is
+  not tied to its creator's Feishu login; but it has an owner in the developer
+  console. Transfer the application before that person leaves the tenant, and
+  reset the app secret (Credentials → 重置应用密钥) if the secret is ever
+  exposed, then update the repository secret and every local copy.
 - The application needs document read and write plus file upload permissions. Do
   not widen it to tenant-wide administration.
 
