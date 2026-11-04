@@ -22,10 +22,13 @@ workflow runs it on `main`.
 
 1. **source sync** (`scripts/sync_files.py`, `.github/workflows/sync-files.yml`)
    copies the files listed in `files.yaml` from the owning repositories, or from
-   release assets, and commits the changed copies. It runs nightly and on demand;
-   it also accepts a `docs-updated` `repository_dispatch`, which no source
-   repository sends yet, so a new PDF reaches Feishu within a day rather than
-   immediately.
+   release assets, and commits the changed copies. It runs nightly, on demand,
+   and on a `docs-updated` `repository_dispatch`. The source repositories send
+   that event from their own `.github/workflows/notify-docs.yml`: litearm-docs,
+   litegrip-docs and litearm-setup when a push to `main` touches a PDF, and
+   litearm-studio when a release is published. Each sender mints a short-lived
+   GitHub App installation token, so a new PDF reaches Feishu within minutes; the
+   nightly run is the fallback when an event is missed.
 2. **publish** (`scripts/publish.py`, `.github/workflows/publish.yml`) renders
    `pages/*.md` into Feishu blocks and updates the existing documents in place.
    The workflow runs on pushes to `main` that touch `pages/`, `assets/`,
