@@ -2,17 +2,23 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-The single source of truth for the NEXFORM documentation center: the Markdown,
-images, and PDFs behind the Feishu pages, published one way to Feishu by CI.
+The single source of truth for the NEXFORM documentation center, written for
+anyone who edits those Feishu pages: the Markdown, images, and PDFs live here,
+and CI publishes them one way into Feishu, so a merged change is the only way a
+page changes.
 
-## Status
+## What runs automatically
 
-The four pages are exported into `pages/` and the block maps are in
-`.feishu/blocks/`. Export and publish both run: the publisher updates the
-existing documents in place and reads the result back before reporting success.
-`scripts/sync_files.py` copies the PDFs and installers in `files/` from the
-repositories that own them, and a nightly workflow commits the copies. The CI
-workflow that runs the publisher is still to be built.
+| Workflow | Starts when | Does |
+| --- | --- | --- |
+| CI | every pull request and every push to `main` | lints Markdown and runs the offline script tests |
+| Publish | a push to `main` touching `pages/`, `assets/`, `files/`, `feishu_docs.yaml`, or the workflow itself; manual run with an optional dry run | writes the Markdown into the Feishu documents in place, then reads them back |
+| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs and installers from the repositories that own them into `files/` and commits the copies |
+| Release | every push to `main` | semantic-release tags a release from the commit message |
+
+A PDF reaches Feishu within minutes of its owning repository merging it: that
+repository's `notify-docs.yml` asks this one to sync, and the sync commit starts
+`Publish`. The nightly sync is the fallback when an event is missed.
 
 ## Repository layout
 
@@ -25,13 +31,87 @@ workflow that runs the publisher is still to be built.
 | `feishu_docs.yaml` | Page-to-document and wiki-node map |
 | `.feishu/blocks/` | Per-page block ID maps used for in-place updates |
 | `scripts/` | Export, source sync, and publish scripts |
+| `docs/` | Architecture and local setup notes |
 
-## Source of truth
+## Who can change a page
 
-Edit `pages/*.md`, not Feishu. Publishing is one way: a manual edit in Feishu is
-overwritten by the next publish.
+Two permissions decide this, and neither one is your Feishu account.
 
-PDFs in `files/` are copies. Edit them in the repository that owns them:
+1. **Repository access.** You need write access to `nexform-guide`, and you change
+   pages through a pull request: direct pushes to `main` are not allowed and
+   merges are squash only. Merging is what starts the publish, so only people
+   with write access can change a page.
+2. **Publishing credentials.** The publish job signs in to Feishu as the
+   documentation tenant application, not as a person. It exchanges the
+   application credentials for a tenant access token; Feishu never learns which
+   person or workflow asked.
+
+### The Feishu application
+
+- The application is a tenant-owned custom app (自建应用) in the NEXFORM Feishu
+  tenant. Its credentials are the repository secrets `FEISHU_APP_ID` and
+  `FEISHU_APP_SECRET`.
+- Anyone who holds both values can call the API as this application; Feishu does
+  not check who is calling. Treat the pair as one credential.
+- Repository administrators can set or replace the secrets but cannot read them
+  back. Everyone else triggers the application by merging a pull request; they
+  never need the secret.
+- Local runs read the same two variables from `~/.config/feishu.env`. Keep that
+  file readable only by you.
+- The application can only read and write documents where someone added it as an
+  editable collaborator: open the document in Feishu, then ··· → 添加文档应用.
+  Add the application to every new page, or the publish fails with `1770032`.
+- It cannot join a knowledge-space member list and cannot create or move wiki
+  nodes; pages are addressed by the `doc_id` in `feishu_docs.yaml`. Calls to the
+  wiki-space API fail with `131006` even on pages the application can edit.
+- The application belongs to the tenant rather than a personal account, so it is
+  not tied to its creator's Feishu login; but it has an owner in the developer
+  console. Transfer the application before that person leaves the tenant, and
+  reset the app secret (Credentials → 重置应用密钥) if the secret is ever
+  exposed, then update the repository secret and every local copy.
+- The application needs document read and write plus file upload permissions. Do
+  not widen it to tenant-wide administration.
+
+### The GitHub App
+
+Cross-repository notifications use a separate GitHub App, `nexform-docs-dispatch`
+(ID 5608132). It is installed on `nexform-guide` only, with `Contents: Read and
+write`, and the source repositories hold `NEXFORM_APP_ID` and
+`NEXFORM_APP_PRIVATE_KEY` (repository or organization secrets). It has no Feishu
+access and exists only because a repository's own `GITHUB_TOKEN` cannot dispatch
+an event to another repository. See [Local setup](docs/setup.md) for the install
+steps.
+
+## Change a page
+
+Edit `pages/<key>.md`, not Feishu. Publishing is one way: a manual edit in Feishu
+is overwritten by the next publish, and that edit is lost without a diff.
+
+1. Change the Markdown under `pages/`, or add an image under
+   `assets/images/<key>/` and reference it by relative path.
+2. Open a pull request. CI must be green; the merge is squash only.
+3. Watch Actions → `Publish`. A green run's log ends with
+   `verified, document matches the page`.
+
+The publisher updates blocks in place, so existing links and comments survive.
+What it can and cannot do:
+
+| Change | Automatic |
+| --- | --- |
+| Text, headings, lists, quotes, code, dividers | Yes, patched in place |
+| A new top-level image or file (PDF, installer) | Yes, the block is created, uploaded, and bound |
+| Rows appended to an existing table | Yes, including images, bold text, and links in the new cells |
+| A new table, removed table rows, or a column count change | No, edit the table in Feishu and export |
+| A media block inside a grid column or an existing table cell | No, add it in Feishu and export |
+| Renaming a file block or changing a heading level | No, do it in Feishu and export |
+
+Run the export to bring a hand-made Feishu change back into `pages/`; see
+[Local setup](docs/setup.md). Do not hand-edit `.feishu/blocks/*.json`.
+
+## PDFs and installers
+
+`files/` holds copies. Never edit a copy here; change the file where it is owned,
+and the sync copies it again:
 
 | PDF | Owning repository |
 | --- | --- |
@@ -39,13 +119,21 @@ PDFs in `files/` are copies. Edit them in the repository that owns them:
 | LITEARM SE manuals, drawings, and dimension sheets | `litearm-docs` |
 | LiteGrip manuals, drawings, and dimension sheets | `litegrip-docs` |
 | LiteARM Studio installers | `litearm-studio` release assets |
-| NEXFORM W1 product manual | none yet — this repository holds the only copy |
+| NEXFORM W1 product manual | none yet, this repository holds the only copy |
 
-`files.yaml` is the manifest; a nightly workflow copies changed files into
-`files/` and commits them. The W1 PDF was bootstrapped from Feishu because
-`w1-docs` has no copy yet.
+To add a new PDF:
 
-## Development
+1. Merge the PDF in its owning repository.
+2. Add an entry to `files.yaml` (local name → `repo` and `path`, or a release
+   asset) and run `python3 scripts/sync_files.py` locally, or wait for the next
+   sync run.
+3. Add the line `📎 [<name>](files/<name>)` to the page, in a paragraph or a new
+   table row, and open the pull request. The publisher creates the file block.
+
+A page that references a file missing from `files/` fails the publish by design.
+Sync it instead of weakening the check.
+
+## Local development
 
 Lint Markdown before every commit:
 
@@ -74,22 +162,46 @@ python3 scripts/publish.py --dry-run
 python3 scripts/publish.py [--page litearm-se]
 ```
 
-The `Publish` workflow runs the same script on pushes to `main` that change
-`pages/`, `assets/`, `files/`, or `feishu_docs.yaml`; a manual run can ask for a
-dry run. It uses the `FEISHU_APP_ID` and `FEISHU_APP_SECRET` repository secrets.
-
-Copy the PDFs and installers in `files/` from their source repositories (set
-`GITHUB_TOKEN` to raise the API rate limit):
+Copy the PDFs and installers in `files/` (set `GITHUB_TOKEN` to raise the API
+rate limit):
 
 ```bash
-python3 scripts/sync_files.py [--dry-run] [--only <name>]
+GITHUB_TOKEN=$(gh auth token) python3 scripts/sync_files.py [--dry-run] [--only <name>]
 ```
+
+## Add a page
+
+1. Create the document in Feishu and add the application as an editable
+   collaborator.
+2. Add its `doc_id` to `feishu_docs.yaml`.
+3. Export the current content to `pages/<key>.md`.
+4. Publish once and confirm the log says `verified`.
+
+The tenant application cannot create or move the wiki node; that step stays
+manual.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `1770032 forBidden` | The application is not an editable collaborator on that document; add it in Feishu |
+| `131006` | A wiki-space API call; address the page by `doc_id` instead |
+| `missing local file` during publish | The file is not in `files/`; add it to `files.yaml` and run `sync_files.py` |
+| `table column count changed` or `row count dropped` | The in-place API cannot express it; edit the table in Feishu, export, then publish |
+| `renaming a file block` or `heading level changed` | Same: make the change in Feishu, export, then publish |
+| `Resource not accessible by integration` in a source repository | The GitHub App is not installed on `nexform-guide`, or `Contents` is not read and write |
+| No sync run after a PDF merge | Check the owning repository's `Notify docs center` run; the nightly sync still catches it |
+| `app secret invalid` when fetching a token | The application secret does not match the App ID; reset the secret and update the repository secret |
+
+Do not tag, publish, or edit a release by hand: semantic-release owns the tag and
+the version.
 
 ## Documentation
 
 - [Documentation index](docs/index.md)
 - [Architecture](docs/architecture.md)
 - [Local setup](docs/setup.md)
+- [Contributor rules](AGENTS.md)
 
 ## License
 
