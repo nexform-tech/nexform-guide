@@ -8,9 +8,11 @@ images, and PDFs behind the Feishu pages, published one way to Feishu by CI.
 ## Status
 
 The four pages are exported into `pages/` and the block maps are in
-`.feishu/blocks/`. The export runs today; the publish workflow and the PDF source
-sync are still to be built. Until they land, a change made in Feishu does not
-reach this repository on its own — run the export and commit the diff.
+`.feishu/blocks/`. Export and publish both run: the publisher updates the
+existing documents in place and reads the result back before reporting success.
+The PDF source sync and the CI workflow around publishing are still to be built,
+so `files/` is empty and the W1 page cannot be published until its PDF has a
+local copy.
 
 ## Repository layout
 
@@ -58,6 +60,14 @@ Export the Feishu pages into `pages/`, `.feishu/blocks/`, and `assets/images/`:
 ```bash
 set -a; . ~/.config/feishu.env; set +a
 python3 scripts/export.py [--page litearm-se]
+```
+
+Publish the pages back into Feishu. Start with `--dry-run` to see the planned
+changes; a real publish verifies itself by reading the document back:
+
+```bash
+python3 scripts/publish.py --dry-run
+python3 scripts/publish.py [--page litearm-se]
 ```
 
 ## Documentation

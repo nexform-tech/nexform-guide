@@ -7,7 +7,7 @@ before a commit.
 
 - Git and the GitHub CLI (`gh`), authenticated with `gh auth login`.
 - Node.js 22 or newer for `markdownlint-cli2`.
-- Python 3.10 or newer for the sync scripts (not present yet).
+- Python 3.10 or newer for the export and publish scripts.
 
 ## 2. Lint Markdown
 
@@ -43,16 +43,21 @@ commit it; an unchanged page produces no diff.
 
 ## 5. Publish
 
-Publishing runs in GitHub Actions and requires the `FEISHU_APP_ID` and
-`FEISHU_APP_SECRET` repository secrets. Do not run it against the production
-documents from a local checkout.
-
-To publish after changing a page, merge to `main`. To republish without a code
-change, run the workflow manually:
+Publishing uses the same credentials as the export. Preview first; the dry run
+only reads and prints the actions it would take:
 
 ```bash
-gh workflow run publish.yml
+set -a; . ~/.config/feishu.env; set +a
+python3 scripts/publish.py --dry-run
+python3 scripts/publish.py --page litearm-se
 ```
+
+A publish patches only the differences and then reads the document back; it exits
+non-zero if anything is still pending. A page that points at a missing file under
+`files/` fails instead of uploading nothing, so sync the PDF first.
+
+The GitHub Actions workflow that runs this on `main` is not wired yet; until it
+is, publish from a checkout with the commands above.
 
 ## 6. Add a page
 
