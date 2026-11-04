@@ -11,11 +11,12 @@ NEXFORM 文档中心的唯一事实源，写给每一个要修改这些飞书页
 | --- | --- | --- |
 | CI | 每个 pull request、每次 push 到 `main` | 检查 Markdown，运行离线脚本测试 |
 | Publish | push 到 `main` 且改动 `pages/`、`assets/`、`files/`、`feishu_docs.yaml` 或自身；也可手动运行并勾选 dry run | 原地写入飞书文档，然后回读核对 |
-| Sync files | 每天 03:00、手动运行，或收到 `docs-updated` 的 repository dispatch | 从拥有文件的仓库复制变化的 PDF 与安装包到 `files/` 并提交 |
+| Sync files | 每天 03:00、手动运行，或收到 `docs-updated` 的 repository dispatch | 从拥有文件的仓库复制变化的 PDF 与安装包到 `files/` 并提交，有变化时触发 `Publish` |
 | Release | 每次 push 到 `main` | semantic-release 按 commit 信息打 tag 发版 |
 
 源仓库合并 PDF 后约几分钟就能到飞书：该仓库的 `notify-docs.yml` 通知本仓库同步，同步
-产生的提交再触发 `Publish`。漏掉事件时，每晚的定时同步是兜底。
+提交后由本仓库直接触发 `Publish`。之所以要显式触发，是因为用 `GITHUB_TOKEN` 推送不会
+启动工作流。漏掉事件时，每晚的定时同步是兜底。
 
 ## 仓库结构
 

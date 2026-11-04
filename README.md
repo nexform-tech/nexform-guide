@@ -13,12 +13,14 @@ page changes.
 | --- | --- | --- |
 | CI | every pull request and every push to `main` | lints Markdown and runs the offline script tests |
 | Publish | a push to `main` touching `pages/`, `assets/`, `files/`, `feishu_docs.yaml`, or the workflow itself; manual run with an optional dry run | writes the Markdown into the Feishu documents in place, then reads them back |
-| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs and installers from the repositories that own them into `files/` and commits the copies |
+| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs and installers from the repositories that own them into `files/`, commits the copies, and starts `Publish` when something changed |
 | Release | every push to `main` | semantic-release tags a release from the commit message |
 
 A PDF reaches Feishu within minutes of its owning repository merging it: that
-repository's `notify-docs.yml` asks this one to sync, and the sync commit starts
-`Publish`. The nightly sync is the fallback when an event is missed.
+repository's `notify-docs.yml` asks this one to sync, and the sync commits the
+copy and dispatches `Publish`. It dispatches explicitly because a push made with
+`GITHUB_TOKEN` starts no workflow. The nightly sync is the fallback when an event
+is missed.
 
 ## Repository layout
 
