@@ -1,0 +1,7 @@
+// `pages/` holds generated Markdown exported from Feishu. It is not hand-edited,
+// so it is not held to the prose rules: long paragraph lines, emphasis used as a
+// caption, and `<br>` inside table cells all come straight from the source page.
+// Everything else in the repository is linted.
+{
+  "ignores": ["pages/**"]
+}

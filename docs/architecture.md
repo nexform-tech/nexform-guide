@@ -15,7 +15,9 @@ litearm-docs  ──┼─ source sync ──> files/
 litegrip-docs ──┘   (copy + commit)
 ```
 
-Two workflows:
+`scripts/export.py` runs the same mapping in reverse today: it reads the Feishu
+documents named in `feishu_docs.yaml` and writes `pages/*.md`, the block maps, and
+the images. The two workflows below are still to be built.
 
 1. **source sync** copies PDFs from the owning repositories into `files/`,
    commits the changed copies, and dispatches the publish workflow. It runs on a

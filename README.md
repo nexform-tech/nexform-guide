@@ -7,9 +7,10 @@ images, and PDFs behind the Feishu pages, published one way to Feishu by CI.
 
 ## Status
 
-Early scaffold. The repository layout, page map, and rules are in place. Exporting
-the existing Feishu pages and the publishing workflow are still to be built. Until
-they land, keep editing the Feishu pages as before.
+The four pages are exported into `pages/` and the block maps are in
+`.feishu/blocks/`. The export runs today; the publish workflow and the PDF source
+sync are still to be built. Until they land, a change made in Feishu does not
+reach this repository on its own — run the export and commit the diff.
 
 ## Repository layout
 
@@ -46,10 +47,17 @@ Lint Markdown before every commit:
 npx --yes markdownlint-cli2@0.23.3 "**/*.md"
 ```
 
-Once the sync scripts land, run their tests with:
+Run the script tests:
 
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+Export the Feishu pages into `pages/`, `.feishu/blocks/`, and `assets/images/`:
+
+```bash
+set -a; . ~/.config/feishu.env; set +a
+python3 scripts/export.py [--page litearm-se]
 ```
 
 ## Documentation

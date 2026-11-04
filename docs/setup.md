@@ -22,13 +22,26 @@ applied to tables or code blocks.
 
 ## 3. Run script tests
 
-Once `scripts/` contains code:
-
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-## 4. Publish
+The tests are offline: the renderer takes the block list as a fixture, so no
+Feishu credentials are needed.
+
+## 4. Export the pages
+
+```bash
+set -a; . ~/.config/feishu.env; set +a    # FEISHU_APP_ID, FEISHU_APP_SECRET
+python3 scripts/export.py                 # every page
+python3 scripts/export.py --page litegrip # one page
+```
+
+The export writes `pages/<key>.md`, `.feishu/blocks/<key>.json`, and the images
+under `assets/images/<key>/`. It never writes to Feishu. Review the diff and
+commit it; an unchanged page produces no diff.
+
+## 5. Publish
 
 Publishing runs in GitHub Actions and requires the `FEISHU_APP_ID` and
 `FEISHU_APP_SECRET` repository secrets. Do not run it against the production
@@ -41,7 +54,7 @@ change, run the workflow manually:
 gh workflow run publish.yml
 ```
 
-## 5. Add a page
+## 6. Add a page
 
 1. Create the document in Feishu and give the application edit access.
 2. Add its `doc_id` to `feishu_docs.yaml`.
