@@ -256,6 +256,119 @@ class CreateMediaTest(unittest.TestCase):
         self.assertEqual(client.children_calls, [])
 
 
+def text_blocks(text):
+    return {"elements": [{"text_run": {"content": text,
+                                       "text_element_style": {}}}]}
+
+
+def cell_block(block_id, children):
+    return {"block_id": block_id, "block_type": 32, "children": children}
+
+
+def paragraph_block(block_id, content=""):
+    return {"block_id": block_id, "block_type": 2, "text": text_blocks(content)}
+
+
+def table_block(cells, columns):
+    return {"block_id": "table", "block_type": 31,
+            "table": {"property": {"column_size": columns}, "cells": cells}}
+
+
+class TableClient(FakeClient):
+    """A client that serves one table and records row inserts and cell edits."""
+
+    def __init__(self, blocks):
+        super().__init__(b"")
+        self._blocks = blocks
+        self.inserted = []
+        self.children_calls = []
+
+    def list_blocks(self, document_id):
+        return self._blocks
+
+    def insert_table_row(self, document_id, block_id, row_index):
+        self.inserted.append((block_id, row_index))
+
+    def create_children(self, document_id, parent, children, index=0):
+        self.children_calls.append((parent, children, index))
+        return {"children": [{"block_id": "new-%d" % len(self.children_calls),
+                              "block_type": children[0]["block_type"]}]}
+
+
+class ExtendTableTest(unittest.TestCase):
+    def run_extend(self, parsed, before, after, old_rows, data=b"data"):
+        page = types.SimpleNamespace(doc_id="doc", blocks=[parsed],
+                                     heading_shift=0)
+        by_id = {block["block_id"]: block for block in before}
+        item = {"kind": "table", "block_id": "table", "block": by_id["table"],
+                "rows": old_rows, "parent": "root", "addressable": True}
+        client = TableClient(after)
+        with mock.patch.object(publish, "_local_bytes", return_value=data):
+            created = publish._execute(
+                client, page, "page",
+                [{"action": "extend_table", "index": 0, "parsed": 0}],
+                [item], by_id, "root")
+        return client, created
+
+    def test_rows_are_appended_and_their_cells_filled(self):
+        before = [
+            {"block_id": "root", "block_type": 1, "children": ["table"]},
+            table_block(["c0", "c1"], 2),
+            cell_block("c0", ["t0"]),
+            paragraph_block("t0", "a"),
+            cell_block("c1", ["t1"]),
+            paragraph_block("t1", "b"),
+        ]
+        after = before + [
+            cell_block("c2", ["p2"]),
+            paragraph_block("p2"),
+            cell_block("c3", ["p3"]),
+            paragraph_block("p3"),
+        ]
+        after[1] = table_block(["c0", "c1", "c2", "c3"], 2)
+        parsed = Block("table", rows=[["a", "b"], ["c", "d"]])
+        client, created = self.run_extend(parsed, before, after, [['a', 'b']])
+        self.assertEqual(client.inserted, [("table", 1)])
+        self.assertEqual(
+            [(block_id, body["update_text_elements"]["elements"][0]["text_run"]["content"])
+             for block_id, body in client.patched if "update_text_elements" in body],
+            [("t0", "a"), ("t1", "b"), ("p2", "c"), ("p3", "d")])
+        self.assertEqual(created, {})
+
+    def test_media_in_a_new_cell_is_created_before_its_text(self):
+        before = [
+            {"block_id": "root", "block_type": 1, "children": ["table"]},
+            table_block(["c0"], 1),
+            cell_block("c0", ["t0"]),
+            paragraph_block("t0", "a"),
+        ]
+        after = before + [cell_block("c1", ["p1"]), paragraph_block("p1")]
+        after[1] = table_block(["c0", "c1"], 1)
+        parsed = Block("table", rows=[
+            ["a"], ["![image](assets/images/index/a.png)<br>**臂**"]])
+        client, created = self.run_extend(parsed, before, after, [['a']], PNG_1440x900)
+        self.assertEqual(client.children_calls,
+                         [("c1", [{"block_type": publish.IMAGE, "image": {}}], 0)])
+        self.assertEqual(client.uploads,
+                         [("a.png", "docx_image", "new-1")])
+        self.assertEqual(client.patched[-1], ("p1", {
+            "update_text_elements": {"elements": publish.parse_inline("**臂**")}}))
+        self.assertEqual(created, {"new-1": "assets/images/index/a.png"})
+
+    def test_a_new_cell_that_is_not_empty_is_refused(self):
+        before = [
+            {"block_id": "root", "block_type": 1, "children": ["table"]},
+            table_block(["c0"], 1),
+            cell_block("c0", ["t0"]),
+            paragraph_block("t0", "a"),
+        ]
+        after = before + [cell_block("c1", ["p1"]), paragraph_block("p1", "旧")]
+        after[1] = table_block(["c0", "c1"], 1)
+        parsed = Block("table", rows=[["a"], ["新"]])
+        with self.assertRaises(PublishError):
+            self.run_extend(parsed, before, after, [['a']])
+
+
 class ExecuteTest(unittest.TestCase):
     def test_a_block_without_children_does_not_crash(self):
         root = {"block_id": "root", "block_type": 1, "children": None}

@@ -67,12 +67,33 @@ class PlanTest(unittest.TestCase):
         actions = plan(parsed, found)
         self.assertEqual(actions, [{"action": "patch_table", "index": 0, "parsed": 0}])
 
-    def test_table_row_change_is_refused(self):
+    def test_table_with_an_added_row_is_extended(self):
         parsed = [Block("table", rows=[["a"], ["b"], ["c"]])]
         found = [{"kind": "table", "rows": [["a"], ["b"]]}]
         actions = plan(parsed, found)
+        self.assertEqual(actions,
+                         [{"action": "extend_table", "index": 0, "parsed": 0}])
+
+    def test_table_row_removal_is_refused(self):
+        parsed = [Block("table", rows=[["a"]])]
+        found = [{"kind": "table", "rows": [["a"], ["b"]]}]
+        actions = plan(parsed, found)
         self.assertEqual(actions[0]["action"], "error")
-        self.assertIn("row count changed", actions[0]["message"])
+        self.assertIn("row count dropped", actions[0]["message"])
+
+    def test_an_image_path_inside_a_cell_is_not_compared(self):
+        parsed = [Block("table", rows=[
+            ["![image](assets/images/index/a.png)<br>**臂**"]])]
+        found = [{"kind": "table", "rows": [["![image]()<br>**臂**"]]}]
+        actions = plan(parsed, found)
+        self.assertEqual(actions, [{"action": "keep", "index": 0, "parsed": 0}])
+
+    def test_table_column_change_is_refused(self):
+        parsed = [Block("table", rows=[["a", "b"], ["c", "d"]])]
+        found = [{"kind": "table", "rows": [["a"], ["c"]]}]
+        actions = plan(parsed, found)
+        self.assertEqual(actions[0]["action"], "error")
+        self.assertIn("column count changed", actions[0]["message"])
 
     def test_changing_a_block_type_is_refused(self):
         parsed = [Block("heading", text="标题", level=2)]

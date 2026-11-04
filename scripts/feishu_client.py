@@ -121,6 +121,11 @@ class FeishuClient:
             body=body,
         ))
 
+    def insert_table_row(self, document_id, block_id, row_index):
+        """Add one row before `row_index`; pass the current row count to append."""
+        return self.patch_block(document_id, block_id,
+                                {"insert_table_row": {"row_index": row_index}})
+
     def delete_children(self, document_id, parent_id, start_index, end_index):
         """Delete the child blocks in [start_index, end_index)."""
         return self._check(self.request(

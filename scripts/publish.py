@@ -55,6 +55,8 @@ from reconcile import plan  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+CELL_IMAGE_WIDTH = 240
+
 KIND_BY_TYPE = {
     TEXT: "paragraph",
     BULLET: "bullet",
@@ -104,7 +106,7 @@ def _file_token(block, by_id):
     return info.get("token", "")
 
 
-def _cell_text(by_id, cell_id, page_key):
+def _cell_text(by_id, cell_id, page_key, assets=None):
     """Rebuild the Markdown cell markup the exporter would write."""
     cell = by_id.get(cell_id) or {}
     pieces = []
@@ -117,7 +119,10 @@ def _cell_text(by_id, cell_id, page_key):
             name = _file_name(child, by_id)
             pieces.append("📎 " + _markdown_link(name, "files/%s" % name))
         elif kind == IMAGE:
-            pieces.append("![image](%s)" % _asset_path(page_key, child["block_id"]))
+            target = (assets or {}).get(child["block_id"])
+            if not target:
+                target = _asset_path(page_key, child["block_id"])
+            pieces.append("![image](%s)" % target)
         elif kind in TEXT_KEYS:
             pieces.append(inline_text(child[TEXT_KEYS[kind]].get("elements")))
         elif kind == CODE:
@@ -126,8 +131,12 @@ def _cell_text(by_id, cell_id, page_key):
     return text.replace("|", "\\|").replace("\n", "<br>")
 
 
-def describe(blocks, root_id, shift, page_key):
-    """Turn live blocks into the shape `reconcile.plan()` understands."""
+def describe(blocks, root_id, shift, page_key, assets=None):
+    """Turn live blocks into the shape `reconcile.plan()` understands.
+
+    `assets` maps a media block created by this publish to its local path; such
+    a block has no exported copy yet for `_asset_path` to find.
+    """
     by_id = {block["block_id"]: block for block in blocks}
     entries = []
 
@@ -191,8 +200,8 @@ def describe(blocks, root_id, shift, page_key):
                 cells = table.get("cells") or []
                 rows = [cells[i:i + columns] for i in range(0, len(cells), columns)]
                 item.update(kind="table",
-                            rows=[[_cell_text(by_id, cell, page_key) for cell in row]
-                                  for row in rows])
+                            rows=[[_cell_text(by_id, cell, page_key, assets)
+                                   for cell in row] for row in rows])
             elif kind in (GRID, GRID_COLUMN):
                 walk(block["block_id"], block.get("children", []), False)
                 continue
@@ -213,11 +222,12 @@ def describe(blocks, root_id, shift, page_key):
     return entries, by_id
 
 
-def _describe_page(blocks, page, page_key):
+def _describe_page(blocks, page, page_key, assets=None):
     root = next((block for block in blocks if block["block_type"] == 1), None)
     if root is None:
         raise PublishError("%s: no page root block" % page_key)
-    return describe(blocks, root["block_id"], page.heading_shift, page_key)
+    return describe(blocks, root["block_id"], page.heading_shift, page_key,
+                    assets)
 
 
 # -- executing --------------------------------------------------------------
@@ -266,10 +276,11 @@ def _is_media_piece(piece):
     return bool(IMAGE_RE.match(piece) or FILE_RE.match(piece))
 
 
-def _patch_table(client, doc_id, item, parsed, by_id):
+def _patch_table(client, doc_id, item, parsed, by_id, row_limit=None):
     columns = (item["block"]["table"].get("property") or {}).get("column_size") or 0
     cells = item["block"]["table"].get("cells") or []
-    for row_index, row in enumerate(parsed.rows):
+    rows = parsed.rows if row_limit is None else parsed.rows[:row_limit]
+    for row_index, row in enumerate(rows):
         if len(row) != columns:
             raise PublishError(
                 "table row %d has %d cells but the table has %d columns; "
@@ -294,6 +305,84 @@ def _patch_table(client, doc_id, item, parsed, by_id):
                                     len(media)))
             for child_id, piece in zip(text_children, text_pieces):
                 _patch_elements(client, doc_id, child_id, piece)
+
+
+def _fill_cell(client, doc_id, cell_id, text, by_id):
+    """Write one cell of a row Feishu has just added.
+
+    A new row's cells hold one empty paragraph each. Those paragraphs are
+    reused for the first text pieces, and media or extra paragraphs are created
+    around them, so the cell never loses its last block.
+    """
+    cell = by_id.get(cell_id) or {}
+    spare = []
+    for child_id in cell.get("children") or []:
+        child = by_id.get(child_id) or {}
+        if child.get("block_type") != TEXT:
+            raise PublishError(
+                "new table cell %s already holds %s content; edit it in Feishu "
+                "and re-run the export" % (cell_id, child.get("block_type")))
+        if inline_text(child["text"].get("elements")).strip():
+            raise PublishError(
+                "new table cell %s already holds text; edit it in Feishu and "
+                "re-run the export" % cell_id)
+        spare.append(child_id)
+
+    created = {}
+    position = 0
+    for piece in (piece.strip() for piece in text.split("<br>")):
+        if not piece:
+            continue
+        image = IMAGE_RE.match(piece)
+        file_match = FILE_RE.match(piece)
+        if image:
+            block = Block("image", target=image.group(1))
+        elif file_match:
+            block = Block("file", name=file_match.group(1),
+                          target=file_match.group(2))
+        else:
+            block = Block("paragraph", text=piece)
+        if block.kind in ("image", "file"):
+            block_id = _create_media(client, doc_id, block, cell_id, position,
+                                     max_width=CELL_IMAGE_WIDTH)
+            created[block_id] = block.target
+        elif spare:
+            _patch_elements(client, doc_id, spare.pop(0), piece)
+        else:
+            response = client.create_children(
+                doc_id, cell_id, [block_payload(block, 0)], position)
+            _created_id(response.get("children") or [])
+        position += 1
+    return created
+
+
+def _extend_table(client, page, action, existing, by_id):
+    """Append the rows the page has and the table lacks, then fill the new cells.
+
+    Returns the media blocks it created, by block id, for the read-back check.
+    """
+    item = existing[action["index"]]
+    table_id = item["block_id"]
+    parsed = page.blocks[action["parsed"]]
+    old_rows = len(item.get("rows") or [])
+    _patch_table(client, page.doc_id, item, parsed, by_id, row_limit=old_rows)
+    for row_index in range(old_rows, len(parsed.rows)):
+        client.insert_table_row(page.doc_id, table_id, row_index)
+
+    after = {block["block_id"]: block for block in client.list_blocks(page.doc_id)}
+    table = after.get(table_id) or {}
+    cells = (table.get("table") or {}).get("cells") or []
+    columns = len(parsed.rows[0])
+    if len(cells) < len(parsed.rows) * columns:
+        raise PublishError(
+            "table %s has %d cells after adding rows, expected %d"
+            % (table_id, len(cells), len(parsed.rows) * columns))
+    created = {}
+    for row_index in range(old_rows, len(parsed.rows)):
+        for column_index, text in enumerate(parsed.rows[row_index]):
+            cell_id = cells[row_index * columns + column_index]
+            created.update(_fill_cell(client, page.doc_id, cell_id, text, after))
+    return created
 
 
 def _replace_image(client, doc_id, item, parsed, dry_run=False):
@@ -405,7 +494,7 @@ def _inner_file_id(created, view_id, client, doc_id):
     return ""
 
 
-def _create_media(client, doc_id, block, parent, position):
+def _create_media(client, doc_id, block, parent, position, max_width=720):
     """Create an image or file block at `position`, upload its bytes, bind it.
 
     Media cannot be created by the children API in one call: the block exists
@@ -437,7 +526,7 @@ def _create_media(client, doc_id, block, parent, position):
         parent_type="docx_image", parent_node=image_id,
         extra={"drive_route_token": doc_id})
     patch = {"token": token, "align": 1}
-    size = _image_size(data)
+    size = _image_size(data, max_width)
     if size:
         patch["width"], patch["height"] = size
     client.patch_block(doc_id, image_id, {"replace_image": patch})
@@ -493,6 +582,7 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
     state = {block["block_id"]: list(block.get("children") or [])
              for block in by_id.values()}
     state.setdefault(root_id, [])
+    created_media = {}
 
     for action in actions:
         if action["action"] == "patch_text":
@@ -503,6 +593,9 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
             item = existing[action["index"]]
             _patch_table(client, page.doc_id, item, page.blocks[action["parsed"]],
                          by_id)
+        elif action["action"] == "extend_table":
+            created_media.update(_extend_table(client, page, action, existing,
+                                               by_id))
         elif action["action"] in ("ensure_image", "replace_image"):
             _replace_image(client, page.doc_id, existing[action["index"]],
                            page.blocks[action["parsed"]])
@@ -549,6 +642,8 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
         position = siblings.index(item["block_id"])
         client.delete_children(page.doc_id, parent, position, position + 1)
         del siblings[position]
+
+    return created_media
 
 
 def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False):
@@ -617,7 +712,8 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         return 0
 
     root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
-    _execute(client, page, page_key, actions, existing, by_id, root_id)
+    created_media = _execute(client, page, page_key, actions, existing, by_id,
+                             root_id)
     changed = sync_media(client, page.doc_id, blocks, by_id, page_key, covered)
     print("%s: %d media file(s) updated" % (page_key, changed))
 
@@ -625,7 +721,7 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         return 0
 
     after = client.list_blocks(page.doc_id)
-    final_existing, _ = _describe_page(after, page, page_key)
+    final_existing, _ = _describe_page(after, page, page_key, created_media)
     left = _remaining(plan(page.blocks, final_existing))
     if left:
         print("%s: %d change(s) still pending after publish" % (page_key, len(left)))
