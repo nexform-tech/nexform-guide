@@ -28,7 +28,9 @@ workflow runs it on `main`.
    litegrip-docs and litearm-setup when a push to `main` touches a PDF, and
    litearm-studio when a release is published. Each sender mints a short-lived
    GitHub App installation token, so a new PDF reaches Feishu within minutes; the
-   nightly run is the fallback when an event is missed.
+   nightly run is the fallback when an event is missed. When the sync commits a
+   changed copy it dispatches `Publish`, because GitHub starts no workflow for a
+   push made with the job's `GITHUB_TOKEN`.
 2. **publish** (`scripts/publish.py`, `.github/workflows/publish.yml`) renders
    `pages/*.md` into Feishu blocks and updates the existing documents in place.
    The workflow runs on pushes to `main` that touch `pages/`, `assets/`,

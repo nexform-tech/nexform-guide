@@ -41,8 +41,8 @@ python3 scripts/sync_files.py --only "LiteGrip产品手册.pdf"
 ```
 
 A missing local copy makes the publish of that page fail by design. The nightly
-workflow runs the same script and commits the copies; do not edit anything under
-`files/` by hand.
+workflow runs the same script, commits the copies, and dispatches `Publish` when
+it committed something; do not edit anything under `files/` by hand.
 
 ## 5. Cross-repository notifications
 
