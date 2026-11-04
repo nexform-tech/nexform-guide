@@ -58,6 +58,11 @@ Each Feishu document holds its own copy of a file. "Pointing at the source
 repository" means the publisher uploads the bytes from `files/`; Feishu has no
 file block that links to an external URL.
 
+An image or file inside a table cell is not a top-level block, so the reconciler
+cannot see it. After applying the plan the publisher sweeps every image and file
+block in the document and re-uploads the ones whose bytes differ from `files/`.
+A file block with no local copy fails the publish instead of being skipped.
+
 ## 4. Verification
 
 After writing, the publisher reads the document back, describes it again, and
