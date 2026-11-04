@@ -71,8 +71,10 @@ A publish patches only the differences and then reads the document back; it exit
 non-zero if anything is still pending. A page that points at a missing file under
 `files/` fails instead of uploading nothing, so sync the PDF first.
 
-The GitHub Actions workflow that runs this on `main` is not wired yet; until it
-is, publish from a checkout with the commands above.
+The `Publish` workflow runs the same script on every push to `main` that touches
+`pages/`, `assets/`, `files/`, or `feishu_docs.yaml`; a manual run from the Actions
+tab can tick `dry_run` to only report. It reads the credentials from the
+`FEISHU_APP_ID` and `FEISHU_APP_SECRET` repository secrets.
 
 ## 7. Add a page
 

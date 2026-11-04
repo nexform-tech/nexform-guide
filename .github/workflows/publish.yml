@@ -1,0 +1,54 @@
+# Writes the Markdown that landed on main back into its Feishu documents, in
+# place. The publisher is idempotent: a run with nothing to change sends no
+# writes and exits clean, so the workflow can also be started by hand to check
+# the current state. A manual run can ask for `--dry-run` to only report.
+name: Publish
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "pages/**"
+      - "assets/**"
+      - "files/**"
+      - "feishu_docs.yaml"
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would change"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
+      - name: Publish pages
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/publish.py --dry-run
+          else
+            python3 scripts/publish.py
+          fi

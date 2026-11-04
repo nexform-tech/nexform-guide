@@ -74,6 +74,10 @@ python3 scripts/publish.py --dry-run
 python3 scripts/publish.py [--page litearm-se]
 ```
 
+The `Publish` workflow runs the same script on pushes to `main` that change
+`pages/`, `assets/`, `files/`, or `feishu_docs.yaml`; a manual run can ask for a
+dry run. It uses the `FEISHU_APP_ID` and `FEISHU_APP_SECRET` repository secrets.
+
 Copy the PDFs and installers in `files/` from their source repositories (set
 `GITHUB_TOKEN` to raise the API rate limit):
 
