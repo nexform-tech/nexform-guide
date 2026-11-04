@@ -259,6 +259,10 @@ def _patch_table(client, doc_id, item, parsed, by_id):
     columns = (item["block"]["table"].get("property") or {}).get("column_size") or 0
     cells = item["block"]["table"].get("cells") or []
     for row_index, row in enumerate(parsed.rows):
+        if len(row) != columns:
+            raise PublishError(
+                "table row %d has %d cells but the table has %d columns; "
+                "rebuild the table" % (row_index, len(row), columns))
         for column_index, text in enumerate(row):
             cell_id = cells[row_index * columns + column_index]
             cell = by_id.get(cell_id) or {}
@@ -362,7 +366,7 @@ def _insert_position(existing, index, state, root_id):
 
 
 def _execute(client, page, page_key, actions, existing, by_id, root_id):
-    state = {block["block_id"]: list(block.get("children", []))
+    state = {block["block_id"]: list(block.get("children") or [])
              for block in by_id.values()}
     state.setdefault(root_id, [])
 
@@ -477,7 +481,7 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
 
     if dry_run:
         changed = sync_media(client, page.doc_id, blocks, by_id, page_key,
-                             covered, dry_run=True)
+                             dry_run=True)
         print("%s: %d media file(s) would change" % (page_key, changed))
         return 0
 

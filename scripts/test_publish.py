@@ -2,6 +2,7 @@
 
 import os
 import sys
+import types
 import unittest
 from unittest import mock
 
@@ -162,6 +163,23 @@ class SyncMediaTest(unittest.TestCase):
                 mock.patch.object(publish.os.path, "isfile", return_value=False):
             with self.assertRaises(PublishError):
                 sync_media(client, "doc", MEDIA_BLOCKS, by_id, "page")
+
+
+class ExecuteTest(unittest.TestCase):
+    def test_a_block_without_children_does_not_crash(self):
+        root = {"block_id": "root", "block_type": 1, "children": None}
+        page = types.SimpleNamespace(doc_id="doc", blocks=[], heading_shift=0)
+        publish._execute(FakeClient(b""), page, "page", [], [], {"root": root},
+                         "root")
+
+    def test_a_ragged_table_row_is_refused(self):
+        item = {"block": {"table": {"property": {"column_size": 2},
+                                     "cells": ["c1", "c2", "c3"]}}}
+        by_id = {cell: {"block_type": 32, "children": []}
+                 for cell in ("c1", "c2", "c3")}
+        parsed = Block("table", rows=[["only one"]])
+        with self.assertRaises(PublishError):
+            publish._patch_table(FakeClient(b""), "doc", item, parsed, by_id)
 
 
 if __name__ == "__main__":
