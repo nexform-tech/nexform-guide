@@ -44,7 +44,25 @@ A missing local copy makes the publish of that page fail by design. The nightly
 workflow runs the same script and commits the copies; do not edit anything under
 `files/` by hand.
 
-## 5. Export the pages
+## 5. Cross-repository notifications
+
+The repositories that own a file tell this one when it changes:
+
+- litearm-docs, litegrip-docs and litearm-setup dispatch on a push to `main`
+  that touches a PDF;
+- litearm-studio dispatches when a release is published.
+
+Each runs `.github/workflows/notify-docs.yml`, which mints a short-lived token
+from the documentation GitHub App and posts a `docs-updated`
+`repository_dispatch` to `nexform-tech/nexform-guide`. The repository's own
+`GITHUB_TOKEN` cannot dispatch to another repository, which is why the App
+exists. Install it on `nexform-guide` only, with `Contents: Read and write`, and
+give every source repository `NEXFORM_APP_ID` and `NEXFORM_APP_PRIVATE_KEY`
+(either as repository secrets or as organization secrets limited to those
+repositories). Without them the sender fails and the nightly sync remains the
+only path, so add them before relying on the minutes-level latency.
+
+## 6. Export the pages
 
 ```bash
 set -a; . ~/.config/feishu.env; set +a    # FEISHU_APP_ID, FEISHU_APP_SECRET
@@ -56,7 +74,7 @@ The export writes `pages/<key>.md`, `.feishu/blocks/<key>.json`, and the images
 under `assets/images/<key>/`. It never writes to Feishu. Review the diff and
 commit it; an unchanged page produces no diff.
 
-## 6. Publish
+## 7. Publish
 
 Publishing uses the same credentials as the export. Preview first; the dry run
 only reads and prints the actions it would take:
@@ -76,7 +94,7 @@ The `Publish` workflow runs the same script on every push to `main` that touches
 tab can tick `dry_run` to only report. It reads the credentials from the
 `FEISHU_APP_ID` and `FEISHU_APP_SECRET` repository secrets.
 
-## 7. Add a page
+## 8. Add a page
 
 1. Create the document in Feishu and give the application edit access.
 2. Add its `doc_id` to `feishu_docs.yaml`.
