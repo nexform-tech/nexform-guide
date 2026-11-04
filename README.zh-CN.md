@@ -1,0 +1,61 @@
+# nexform-guide
+
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+NEXFORM 文档中心的唯一事实源：飞书页面背后的 Markdown、图片和 PDF 都放在这里，
+由 CI 单向发布到飞书。
+
+## 当前状态
+
+仓库骨架阶段。目录结构、页面映射和规则已经就位，把现有飞书页面导出成 Markdown
+以及发布流水线还没有实现。在流水线上线前，飞书页面仍按原来的方式维护。
+
+## 仓库结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `pages/` | 每个飞书页面对应一个 Markdown 文件，front matter 绑定文档 ID |
+| `assets/images/` | 页面引用的图片 |
+| `files/` | 从各源仓库同步过来的 PDF 副本 |
+| `feishu_docs.yaml` | 页面、文档 ID 与 wiki 节点的映射 |
+| `.feishu/blocks/` | 每页的 block ID 映射，用于原地增量更新 |
+| `scripts/` | 导出、源文件同步与发布脚本 |
+
+## 唯一事实源
+
+改 `pages/*.md`，不要改飞书。发布是单向的：在飞书里手改的内容会被下一次发布覆盖。
+
+`files/` 里的 PDF 是副本。要改 PDF，请到拥有它的仓库里改：
+
+| PDF | 所属仓库 |
+| --- | --- |
+| LITEARM SE 使用教程 | `litearm-setup` |
+| LITEARM SE 手册、图纸与尺寸图 | `litearm-docs` |
+| LiteGrip 手册、图纸与尺寸图 | `litegrip-docs` |
+
+定时任务和源仓库事件会触发同步，把变化后的 PDF 复制进 `files/`，再发布到飞书对应的
+文件块。
+
+## 开发
+
+每次提交前先跑 Markdown 检查：
+
+```bash
+npx --yes markdownlint-cli2@0.23.3 "**/*.md"
+```
+
+同步脚本落地后，用下面的命令跑测试：
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+## 文档
+
+- [文档索引](docs/index.md)
+- [架构说明](docs/architecture.md)
+- [本地开发](docs/setup.md)
+
+## 许可
+
+NEXFORM ROBOTICS 内部文档。访问或复用请联系文档负责人。
