@@ -48,9 +48,11 @@ A rebuild replaces every block ID and breaks links of the form
 `<doc-url>#<block_id>`.
 
 A change the in-place API cannot express is refused, not approximated: a block
-that changes type, a heading that changes level, a table whose shape changes, or
-a cell whose child count no longer matches. Edit those in Feishu and re-run the
-export, or rebuild the page deliberately.
+that changes type, a heading that changes level, a table that loses rows or
+changes its column count, or a cell whose child count no longer matches. Edit
+those in Feishu and re-run the export, or rebuild the page deliberately. A table
+that only gained rows is extended in place: the new rows are appended and their
+cells filled.
 
 ## 3. Media
 
@@ -69,6 +71,13 @@ cannot see it. After applying the plan the publisher sweeps every image and file
 block in the document and re-uploads the ones whose bytes differ from `files/`.
 A file block with no local copy fails the publish instead of being skipped.
 
+A row the publisher adds is filled cell by cell: its text reuses the empty
+paragraph Feishu puts in each new cell, and images and files are created around
+it. An image created in a cell is capped at 240 px wide to match the product
+cards. Such an image has no exported copy, so a later publish compares its cell
+without the image path and does not re-upload it; replace it in the Feishu UI
+when its content changes.
+
 ## 4. Verification
 
 After writing, the publisher reads the document back, describes it again, and
@@ -83,11 +92,12 @@ as a failed publish.
 
 ## 5. Constraints
 
-- A table is created with at most 9 rows; add more rows one at a time.
+- A table can be created with at most 9 rows; rows added later go in one at a
+  time.
 - Creating a text or heading block with an empty `elements` array fails.
-- Text-like blocks, images and files can be inserted. Media inside a grid column
-  or a table cell, and whole tables, still have to be added in Feishu first and
-  exported.
+- Text-like blocks, images and files can be inserted, and a table can gain rows
+  at its end. Media inside a grid column and whole tables still have to be added
+  in Feishu first and exported.
 - The tenant application can write existing document IDs but cannot create or
   move wiki nodes. New pages are created in Feishu first, then added to
   `feishu_docs.yaml`.

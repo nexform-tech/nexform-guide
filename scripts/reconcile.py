@@ -9,8 +9,11 @@ reconciler only looks at `kind` and `text`.
 """
 
 import difflib
+import re
 
 TEXT_KINDS = {"paragraph", "heading", "bullet", "ordered", "code", "quote"}
+
+IMAGE_TARGET_RE = re.compile(r"!\[image\]\([^)]*\)")
 
 
 def _get(block, key, default=None):
@@ -29,7 +32,9 @@ def _signature(block):
     if kind == "table":
         rows = _get(block, "rows") or []
         columns = len(rows[0]) if rows else 0
-        return ("table", len(rows), columns)
+        # Row count is left out so a table that gained rows still aligns with the
+        # table already in the document; `_table_action` decides what to do.
+        return ("table", columns)
     if kind == "heading":
         return (kind, _get(block, "level"), _normalize(_get(block, "text", "")))
     return (kind, _normalize(_get(block, "text", "")))
@@ -39,6 +44,17 @@ def _normalize(text):
     return " ".join((text or "").split())
 
 
+def _rows_without_image_targets(block):
+    """Cell text with the image paths blanked out.
+
+    An image the publisher created inside a table cell has no exported copy, so
+    its description cannot recover the path; the cell is compared without it.
+    """
+    rows = _get(block, "rows") or []
+    return [[IMAGE_TARGET_RE.sub("![image]()", cell) for cell in row]
+            for row in rows]
+
+
 def plan(parsed, existing):
     """Return the actions that turn `existing` into `parsed`.
 
@@ -46,6 +62,7 @@ def plan(parsed, existing):
         {"action": "keep"}
         {"action": "patch_text", "index": i, "parsed": j}
         {"action": "patch_table", "index": i, "parsed": j}
+        {"action": "extend_table", "index": i, "parsed": j}
         {"action": "replace_image", "index": i, "parsed": j}
         {"action": "replace_file", "index": i, "parsed": j}
         {"action": "insert", "index": i, "parsed": j}
@@ -103,9 +120,10 @@ def _same(existing_index, parsed_index, parsed, existing):
     if kind == "file":
         return {"action": "ensure_file", "index": existing_index, "parsed": parsed_index}
     if kind == "table":
-        if _get(new_block, "rows") != _get(old_block, "rows"):
-            return {"action": "patch_table", "index": existing_index,
-                    "parsed": parsed_index}
+        if (_rows_without_image_targets(new_block)
+                != _rows_without_image_targets(old_block)):
+            return _table_action(existing_index, parsed_index, new_block,
+                                 old_block)
         return {"action": "keep", "index": existing_index, "parsed": parsed_index}
     return {"action": "keep", "index": existing_index, "parsed": parsed_index}
 
@@ -160,14 +178,18 @@ def _replace(existing_index, parsed_index, parsed, existing):
 def _table_action(existing_index, parsed_index, new_block, old_block):
     old_rows = _get(old_block, "rows") or []
     new_rows = _get(new_block, "rows") or []
-    if len(old_rows) != len(new_rows):
+    if not new_rows or not old_rows or len(old_rows[0]) != len(new_rows[0]):
+        return {"action": "error", "message": "table column count changed; rebuild it"}
+    if len(new_rows) < len(old_rows):
         return {
             "action": "error",
             "message": (
-                "table row count changed (%d -> %d); rebuild the table and re-run the "
-                "export" % (len(old_rows), len(new_rows))
+                "table row count dropped (%d -> %d); deleting rows needs the Feishu "
+                "UI, so edit the table there and re-run the export"
+                % (len(old_rows), len(new_rows))
             ),
         }
-    if not new_rows or len(old_rows[0]) != len(new_rows[0]):
-        return {"action": "error", "message": "table column count changed; rebuild it"}
+    if len(new_rows) > len(old_rows):
+        return {"action": "extend_table", "index": existing_index,
+                "parsed": parsed_index}
     return {"action": "patch_table", "index": existing_index, "parsed": parsed_index}
