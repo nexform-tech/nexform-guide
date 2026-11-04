@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from feishu_client import FeishuClient  # noqa: E402
-from markdown_parse import parse_inline, parse_page  # noqa: E402
+from markdown_parse import Block, parse_inline, parse_page  # noqa: E402
 from markdown_render import (  # noqa: E402
     BULLET,
     CALLOUT,
@@ -275,37 +275,45 @@ def _patch_table(client, doc_id, item, parsed, by_id):
                 _patch_elements(client, doc_id, child_id, piece)
 
 
-def _replace_image(client, doc_id, item, parsed):
+def _replace_image(client, doc_id, item, parsed, dry_run=False):
+    """Make the image block hold the local bytes; True when they differ."""
     data = _local_bytes(parsed.target)
     if item.get("token"):
         try:
             if _sha(client.download_media(item["token"])) == _sha(data):
-                return
+                return False
         except Exception:  # a token we cannot read is treated as changed
             pass
+    if dry_run:
+        return True
     token = client.upload_media(
         os.path.basename(parsed.target), data,
         parent_type="docx_image", parent_node=item["block_id"])
     client.patch_block(doc_id, item["block_id"],
                        {"replace_image": {"token": token}})
+    return True
 
 
-def _replace_file(client, doc_id, item, parsed):
+def _replace_file(client, doc_id, item, parsed, dry_run=False):
+    """Make the file block hold the local bytes; True when they differ."""
     data = _local_bytes(parsed.target)
     if item.get("token"):
         try:
             if _sha(client.download_media(item["token"])) == _sha(data):
-                return
+                return False
         except Exception:
             pass
     inner_id = (item["block"].get("children") or [None])[0]
     if not inner_id:
         raise PublishError("file block %s has no inner block" % item["block_id"])
+    if dry_run:
+        return True
     token = client.upload_media(
         parsed.name, data,
         parent_type="docx_file", parent_node=inner_id,
         extra={"drive_route_token": doc_id})
     client.patch_block(doc_id, inner_id, {"replace_file": {"token": token}})
+    return True
 
 
 def block_payload(block, shift):
@@ -408,6 +416,42 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
         del siblings[position]
 
 
+def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False):
+    """Re-upload every image and file whose bytes no longer match `files/`.
+
+    Media inside table cells is not a top-level block, so the reconciler cannot
+    see it. This pass covers the whole document and keeps those copies current.
+    """
+    changed = 0
+    for block in blocks:
+        if block["block_id"] in skip:
+            continue
+        kind = block["block_type"]
+        if kind == IMAGE:
+            target = _asset_path(page_key, block["block_id"])
+            if not target:
+                continue
+            item = {"block_id": block["block_id"], "block": block,
+                    "token": block["image"].get("token", "")}
+            if _replace_image(client, doc_id, item, Block("image", target=target),
+                              dry_run):
+                changed += 1
+        elif kind == FILE_VIEW:
+            name = _file_name(block, by_id)
+            target = "files/%s" % name
+            if not os.path.isfile(os.path.join(ROOT, target)):
+                raise PublishError(
+                    "file block %s is named %s but there is no local copy; "
+                    "add it to files.yaml and run scripts/sync_files.py"
+                    % (block["block_id"], name))
+            item = {"block_id": block["block_id"], "block": block,
+                    "token": _file_token(block, by_id)}
+            parsed = Block("file", name=name, target=target)
+            if _replace_file(client, doc_id, item, parsed, dry_run):
+                changed += 1
+    return changed
+
+
 def _remaining(actions):
     return [action for action in actions
             if action["action"] not in ("keep", "ensure_image", "ensure_file")]
@@ -427,11 +471,20 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         summary[action["action"]] = summary.get(action["action"], 0) + 1
     print("%s: %s" % (page_key, json.dumps(summary, sort_keys=True, ensure_ascii=False)))
 
+    covered = {existing[action["index"]]["block_id"] for action in actions
+               if action["action"] in ("ensure_image", "replace_image",
+                                       "ensure_file", "replace_file")}
+
     if dry_run:
+        changed = sync_media(client, page.doc_id, blocks, by_id, page_key,
+                             covered, dry_run=True)
+        print("%s: %d media file(s) would change" % (page_key, changed))
         return 0
 
     root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
     _execute(client, page, page_key, actions, existing, by_id, root_id)
+    changed = sync_media(client, page.doc_id, blocks, by_id, page_key, covered)
+    print("%s: %d media file(s) updated" % (page_key, changed))
 
     if not verify:
         return 0

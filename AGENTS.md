@@ -183,18 +183,23 @@ the PDFs in `files/`. Publishing is one way, from this repository to Feishu.
 
 ### PDFs
 
-`files/` holds copies of PDFs owned by other repositories. Never edit a PDF here.
-Change it in the owning repository:
+`files/` holds copies of PDFs and installers owned elsewhere. Never edit a file
+here. Change it at the source and let the sync copy it again:
 
-| PDF | Owning repository |
+| File | Owning repository |
 | --- | --- |
 | LITEARM SE tutorial | `litearm-setup` |
 | LITEARM SE manuals, drawings, and dimension sheets | `litearm-docs` |
 | LiteGrip manuals, drawings, and dimension sheets | `litegrip-docs` |
+| LiteARM Studio installers | `litearm-studio` release assets |
+| NEXFORM W1 product manual | none yet — this repository holds the only copy |
 
-The source sync workflow copies changed PDFs here and commits the copy. Do not add a
-second copy of a PDF that already has an owning repository; point the page at the
-existing file so both Feishu pages update from one source.
+`files.yaml` is the source of that mapping; `scripts/sync_files.py` copies the
+changed bytes and the nightly workflow commits them. A file a page references
+must have an entry there, and the same local name must be used by every page
+that shares it. Do not add a second copy of a PDF that already has an owning
+repository; point the page at the existing file so both Feishu pages update from
+one source.
 
 ### Publishing and secrets
 

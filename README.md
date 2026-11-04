@@ -10,9 +10,9 @@ images, and PDFs behind the Feishu pages, published one way to Feishu by CI.
 The four pages are exported into `pages/` and the block maps are in
 `.feishu/blocks/`. Export and publish both run: the publisher updates the
 existing documents in place and reads the result back before reporting success.
-The PDF source sync and the CI workflow around publishing are still to be built,
-so `files/` is empty and the W1 page cannot be published until its PDF has a
-local copy.
+`scripts/sync_files.py` copies the PDFs and installers in `files/` from the
+repositories that own them, and a nightly workflow commits the copies. The CI
+workflow that runs the publisher is still to be built.
 
 ## Repository layout
 
@@ -20,7 +20,8 @@ local copy.
 | --- | --- |
 | `pages/` | One Markdown file per Feishu page; front matter binds it to a doc ID |
 | `assets/images/` | Images referenced by the pages |
-| `files/` | PDF copies synced from the repositories that own them |
+| `files/` | PDF and installer copies synced from the repositories that own them |
+| `files.yaml` | Local file name to source repository, path, or release asset |
 | `feishu_docs.yaml` | Page-to-document and wiki-node map |
 | `.feishu/blocks/` | Per-page block ID maps used for in-place updates |
 | `scripts/` | Export, source sync, and publish scripts |
@@ -37,9 +38,12 @@ PDFs in `files/` are copies. Edit them in the repository that owns them:
 | LITEARM SE tutorial | `litearm-setup` |
 | LITEARM SE manuals, drawings, and dimension sheets | `litearm-docs` |
 | LiteGrip manuals, drawings, and dimension sheets | `litegrip-docs` |
+| LiteARM Studio installers | `litearm-studio` release assets |
+| NEXFORM W1 product manual | none yet — this repository holds the only copy |
 
-A scheduled and event-driven workflow copies changed PDFs into `files/` and
-publishes them to the matching file blocks.
+`files.yaml` is the manifest; a nightly workflow copies changed files into
+`files/` and commits them. The W1 PDF was bootstrapped from Feishu because
+`w1-docs` has no copy yet.
 
 ## Development
 
@@ -68,6 +72,13 @@ changes; a real publish verifies itself by reading the document back:
 ```bash
 python3 scripts/publish.py --dry-run
 python3 scripts/publish.py [--page litearm-se]
+```
+
+Copy the PDFs and installers in `files/` from their source repositories (set
+`GITHUB_TOKEN` to raise the API rate limit):
+
+```bash
+python3 scripts/sync_files.py [--dry-run] [--only <name>]
 ```
 
 ## Documentation

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Copy the PDFs and installers in `files/` from the repositories that own them.
+
+`files.yaml` maps each local file to a source repository and path, or to a
+release asset. The script downloads the bytes, writes only what changed, and
+leaves everything else alone, so a scheduled run produces no commit until a
+source file changes.
+
+Usage:
+    python3 scripts/sync_files.py [--dry-run] [--only NAME]
+
+Set GITHUB_TOKEN to raise the API rate limit; the sources are public.
+"""
+
+import argparse
+import hashlib
+import http.client
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+API = "https://api.github.com"
+MANIFEST = os.path.join(ROOT, "files.yaml")
+
+
+def load_manifest(path=MANIFEST):
+    import yaml
+
+    with open(path, encoding="utf-8") as handle:
+        return yaml.safe_load(handle)["files"]
+
+
+def validate(entries):
+    """Reject a manifest that cannot be synced unambiguously."""
+    if not isinstance(entries, dict) or not entries:
+        raise ValueError("files.yaml must map local names to sources")
+    for name, spec in entries.items():
+        if "/" in name or "\\" in name or name in (".", ".."):
+            raise ValueError("%r: local name must be a plain file name" % name)
+        if not isinstance(spec, dict):
+            raise ValueError("%r: source must be a mapping" % name)
+        repo = spec.get("repo") or ""
+        if repo.count("/") != 1:
+            raise ValueError("%r: repo must be owner/name" % name)
+        has_path = bool(spec.get("path"))
+        has_release = bool(spec.get("release"))
+        if has_path == has_release:
+            raise ValueError("%r: set exactly one of path or release" % name)
+        if has_release and not spec.get("asset"):
+            raise ValueError("%r: a release source needs an asset" % name)
+    return entries
+
+
+def _fetch(url, accept, token, attempts=3):
+    """Download one URL; large files over this link sometimes stop short."""
+    headers = {"Accept": accept, "User-Agent": "nexform-guide-sync"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    last = None
+    for attempt in range(attempts):
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                return response.read()
+        except (http.client.HTTPException, urllib.error.URLError) as error:
+            last = error
+            time.sleep(2 * (attempt + 1))
+    raise last
+
+
+def fetch(name, spec, token):
+    """Return the bytes a manifest entry points at."""
+    repo = spec["repo"]
+    if spec.get("path"):
+        path = urllib.parse.quote(spec["path"])
+        return _fetch("%s/repos/%s/contents/%s?ref=main" % (API, repo, path),
+                      "application/vnd.github.raw", token)
+    release = urllib.parse.quote(spec["release"])
+    metadata = _fetch("%s/repos/%s/releases/tags/%s" % (API, repo, release),
+                      "application/vnd.github+json", token)
+    import json
+    assets = json.loads(metadata).get("assets", [])
+    asset = next((item for item in assets if item.get("name") == spec["asset"]), None)
+    if asset is None:
+        raise ValueError("%s: release %s has no asset %s"
+                         % (name, spec["release"], spec["asset"]))
+    return _fetch(asset["url"], "application/octet-stream", token)
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def sync(entries, token="", dry_run=False, only=None):
+    """Download every entry and write the ones whose bytes changed."""
+    updated = unchanged = 0
+    for name, spec in entries.items():
+        if only and name != only:
+            continue
+        data = fetch(name, spec, token)
+        path = os.path.join(ROOT, "files", name)
+        if os.path.isfile(path):
+            with open(path, "rb") as handle:
+                if _sha(handle.read()) == _sha(data):
+                    unchanged += 1
+                    print("%s: up to date" % name)
+                    continue
+        updated += 1
+        print("%s: %s (%d bytes)" % (name, "would update" if dry_run else "updated",
+                                     len(data)))
+        if not dry_run:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as handle:
+                handle.write(data)
+    return updated, unchanged
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print what would change, write nothing")
+    parser.add_argument("--only", help="sync one entry by its local file name")
+    args = parser.parse_args(argv)
+
+    try:
+        entries = validate(load_manifest())
+    except ValueError as error:
+        raise SystemExit("files.yaml: %s" % error)
+
+    try:
+        updated, unchanged = sync(entries, os.environ.get("GITHUB_TOKEN", ""),
+                                  args.dry_run, args.only)
+    except (urllib.error.URLError, ValueError) as error:
+        raise SystemExit("sync failed: %s" % error)
+    print("%d updated, %d up to date" % (updated, unchanged))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
