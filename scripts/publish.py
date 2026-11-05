@@ -482,10 +482,15 @@ def _replace_image(client, doc_id, item, parsed, dry_run=False):
     return True
 
 
-def _replace_file(client, doc_id, item, parsed, dry_run=False):
-    """Make the file block hold the local bytes; True when they differ."""
+def _replace_file(client, doc_id, item, parsed, dry_run=False, current_name=None):
+    """Make the file block hold the local bytes and name; True when either moved.
+
+    A file block is named after the upload it holds, so renaming a link on the
+    page means uploading the same bytes again under the new name.
+    """
     data = _local_bytes(parsed.target)
-    if item.get("token"):
+    renamed = current_name is not None and current_name != parsed.name
+    if item.get("token") and not renamed:
         try:
             if _sha(client.download_media(item["token"])) == _sha(data):
                 return False
@@ -821,12 +826,44 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
     return created_media
 
 
-def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False):
+def _page_files(page):
+    """Every file link on the page, in the order Feishu lists its blocks.
+
+    A link on a line of its own is a file block; one in a table cell is a file
+    block inside that cell. Both appear in the flat block list in reading order.
+    """
+    files = []
+    for block in page.blocks:
+        if block.kind == "file":
+            files.append(block)
+        elif block.kind == "table":
+            for row in block.rows:
+                for cell in row:
+                    for piece in cell.split("<br>"):
+                        match = FILE_RE.match(piece.strip())
+                        if match:
+                            files.append(Block("file", name=match.group(1),
+                                               target=match.group(2)))
+    return files
+
+
+def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False,
+               page_files=None):
     """Re-upload every image and file whose bytes no longer match `files/`.
 
     Media inside table cells is not a top-level block, so the reconciler cannot
     see it. This pass covers the whole document and keeps those copies current.
+
+    A file block is named after the upload it holds, and the reconciler cannot
+    see the ones in cells. Passing the page's file blocks, in document order,
+    lets this pass take the name from the page instead, so renaming a link
+    re-uploads it under the new name rather than looking for the old copy.
     """
+    live_files = [block for block in blocks if block["block_type"] == FILE_VIEW]
+    named = {}
+    if page_files and len(page_files) == len(live_files):
+        named = {block["block_id"]: parsed
+                 for block, parsed in zip(live_files, page_files)}
     changed = 0
     for block in blocks:
         if block["block_id"] in skip:
@@ -843,16 +880,18 @@ def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False):
                 changed += 1
         elif kind == FILE_VIEW:
             name = _file_name(block, by_id)
-            target = "files/%s" % name
-            if not os.path.isfile(os.path.join(ROOT, target)):
+            parsed = named.get(block["block_id"])
+            if parsed is None:
+                parsed = Block("file", name=name, target="files/%s" % name)
+            if not os.path.isfile(os.path.join(ROOT, parsed.target)):
                 raise PublishError(
-                    "file block %s is named %s but there is no local copy; "
+                    "file block %s is named %s but %s is not a local copy; "
                     "add it to files.yaml and run scripts/sync_files.py"
-                    % (block["block_id"], name))
+                    % (block["block_id"], name, parsed.target))
             item = {"block_id": block["block_id"], "block": block,
                     "token": _file_token(block, by_id)}
-            parsed = Block("file", name=name, target=target)
-            if _replace_file(client, doc_id, item, parsed, dry_run):
+            if _replace_file(client, doc_id, item, parsed, dry_run,
+                             current_name=name):
                 changed += 1
     return changed
 
@@ -976,9 +1015,11 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
                if action["action"] in ("ensure_image", "replace_image",
                                        "ensure_file", "replace_file")}
 
+    page_files = _page_files(page)
+
     if dry_run:
         changed = sync_media(client, page.doc_id, blocks, by_id, page_key,
-                             dry_run=True)
+                             dry_run=True, page_files=page_files)
         print("%s: %d media file(s) would change" % (page_key, changed))
         print("%s: %d table(s) would change width or header"
               % (page_key, len(_table_property_leftover(page, existing))))
@@ -992,7 +1033,8 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
     root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
     created_media = _execute(client, page, page_key, actions, existing, by_id,
                              root_id)
-    changed = sync_media(client, page.doc_id, blocks, by_id, page_key, covered)
+    changed = sync_media(client, page.doc_id, blocks, by_id, page_key, covered,
+                         page_files=page_files)
     print("%s: %d media file(s) updated" % (page_key, changed))
 
     after = client.list_blocks(page.doc_id)

@@ -45,10 +45,10 @@ files:
   机械臂下垂姿态活动范围.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/drooping-envelope.pdf
-  夹爪尺寸.PDF:
+  机械臂安装夹爪后尺寸.PDF:
     repo: nexform-tech/litearm-docs
     path: drawings/gripper-dimensions.pdf
-  夹持器尺寸.PDF:
+  机械臂安装夹持器后尺寸.PDF:
     repo: nexform-tech/litearm-docs
     path: drawings/holder-dimensions.pdf
   O6灵巧手尺寸.PDF:
@@ -115,10 +115,10 @@ files:
   drooping-envelope.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/drooping-envelope.pdf
-  gripper-dimensions.pdf:
+  arm-with-gripper-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/gripper-dimensions.pdf
-  holder-dimensions.pdf:
+  arm-with-holder-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/holder-dimensions.pdf
   o6-hand-dimensions.pdf:

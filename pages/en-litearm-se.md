@@ -62,8 +62,8 @@ Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verif
 | End mounting dimensions | End-effector interface with the 3.4 / 6.6 mm slot dimensions | V1.0 · 2026-11-02 | 📎 [end-mounting-dimensions.pdf](files/end-mounting-dimensions.pdf) |
 | Working envelope and angles | Seven-axis working envelope with ±90° / ±100° angle callouts | V1.0 · 2026-11-03 | 📎 [workspace-envelope.pdf](files/workspace-envelope.pdf) |
 | Drooping pose envelope | Range of motion and envelope in the drooping pose | V1.0 · 2026-11-03 | 📎 [drooping-envelope.pdf](files/drooping-envelope.pdf) |
-| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-02 | 📎 [gripper-dimensions.pdf](files/gripper-dimensions.pdf) |
-| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-02 | 📎 [holder-dimensions.pdf](files/holder-dimensions.pdf) |
+| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-02 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
+| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-02 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
 | O6 dexterous hand dimensions | Outline dimensions and 4-M3 mounting holes of the O6 hand | V1.0 · 2026-11-03 | 📎 [o6-hand-dimensions.pdf](files/o6-hand-dimensions.pdf) |
 | Lingxin dexterous hand dimensions | Outline dimensions of the Lingxin hand as mounted on the arm | V1.0 · 2026-11-02 | 📎 [lingxin-hand-dimensions.pdf](files/lingxin-hand-dimensions.pdf) |
 
