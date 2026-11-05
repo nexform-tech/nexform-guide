@@ -109,6 +109,38 @@ class TableLayoutTest(unittest.TestCase):
             self.parse("260", "| a | b |\n| --- | --- |\n")
 
 
+class ImageLayoutTest(unittest.TestCase):
+    def parse(self, layout, body):
+        header = HEADER.replace(
+            "heading_shift: -1",
+            "heading_shift: -1\nimage_layout: %s" % layout)
+        return parse_page(header + "\n" + body).blocks
+
+    def test_layout_attaches_a_size_to_each_image(self):
+        blocks = self.parse(
+            "780x234; 354x354",
+            "![image](assets/images/p/a.png)\n\ntext\n\n"
+            "![image](assets/images/p/b.webp)\n")
+        self.assertEqual([(b.width, b.height) for b in blocks
+                          if b.kind == "image"],
+                         [(780, 234), (354, 354)])
+
+    def test_no_layout_leaves_images_at_their_natural_size(self):
+        blocks = parse_page(
+            HEADER + "\n![image](assets/images/p/a.png)\n").blocks
+        self.assertEqual([(b.width, b.height) for b in blocks
+                          if b.kind == "image"], [(0, 0)])
+
+    def test_entry_count_must_match_the_images(self):
+        with self.assertRaises(ValueError):
+            self.parse("780x234", "![image](assets/images/p/a.png)\n\n"
+                                  "![image](assets/images/p/b.png)\n")
+
+    def test_a_malformed_size_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.parse("wide", "![image](assets/images/p/a.png)\n")
+
+
 class InlineTest(unittest.TestCase):
     def test_plain_text(self):
         self.assertEqual(parse_inline("hello")[0]["text_run"]["content"], "hello")

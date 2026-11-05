@@ -671,5 +671,47 @@ class CenterContentTest(unittest.TestCase):
         self.assertEqual(client.patches, [])
 
 
+def live_image(width, height, token="t1"):
+    return {"block_id": "img", "block_type": 27,
+            "image": {"token": token, "width": width, "height": height}}
+
+
+class ImageSizeTest(unittest.TestCase):
+    def test_a_declared_size_is_patched_without_touching_the_bytes(self):
+        client = PropertyClient()
+        item = {"block_id": "img", "block": live_image(720, 216)}
+        publish._sync_image_size(client, "doc", item,
+                                 Block("image", target="a.png", width=780,
+                                       height=234))
+        self.assertEqual(client.patches, [
+            ("img", {"replace_image": {"token": "t1", "width": 780,
+                                       "height": 234, "align": 2}})])
+
+    def test_a_matching_size_is_left_alone(self):
+        self.assertFalse(publish._image_size_mismatch(
+            Block("image", target="a.png", width=780, height=234),
+            live_image(780, 234)))
+
+    def test_an_image_without_a_declared_size_is_never_patched(self):
+        self.assertFalse(publish._image_size_mismatch(
+            Block("image", target="a.png"), live_image(720, 216)))
+
+    def test_a_stale_size_is_reported_as_pending(self):
+        page = types.SimpleNamespace(blocks=[
+            Block("image", target="a.png", width=780, height=234)])
+        existing = [{"kind": "image", "block_id": "img",
+                     "block": live_image(720, 216)}]
+        leftover = publish._image_size_leftover(page, existing)
+        self.assertEqual(len(leftover), 1)
+        self.assertEqual(leftover[0]["block_id"], "img")
+
+    def test_a_matching_image_is_not_reported(self):
+        page = types.SimpleNamespace(blocks=[
+            Block("image", target="a.png", width=780, height=234)])
+        existing = [{"kind": "image", "block_id": "img",
+                     "block": live_image(780, 234)}]
+        self.assertEqual(publish._image_size_leftover(page, existing), [])
+
+
 if __name__ == "__main__":
     unittest.main()

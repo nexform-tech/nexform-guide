@@ -48,6 +48,8 @@ class Block:
     rows: list = field(default_factory=list)  # table rows, each a list of cell strings
     column_width: list = field(default_factory=list)  # table column widths in px
     header_row: bool = False  # the table's first row is a header row
+    width: int = 0     # image display width in px, 0 for the natural size
+    height: int = 0    # image display height in px
 
     def signature(self):
         """Identity used to align a parsed block with the block already in Feishu."""
@@ -195,6 +197,36 @@ def apply_table_layout(page, value):
         block.header_row = header
 
 
+def apply_image_layout(page, value):
+    """Attach the front matter's image sizes to the page's images, in order.
+
+    The value is one `WIDTHxHEIGHT` spec per image block, separated by `;`:
+
+        image_layout: 780x234; 354x354
+
+    Without it an image keeps the size it gets from its own pixels, which is
+    how a translated page ends up with images a different size than its twin.
+    """
+    images = [block for block in page.blocks if block.kind == "image"]
+    if not value.strip():
+        return
+    specs = [spec.strip() for spec in value.split(";") if spec.strip()]
+    if len(specs) != len(images):
+        raise ValueError(
+            "image_layout has %d entries but the page has %d images"
+            % (len(specs), len(images)))
+    for block, spec in zip(images, specs):
+        width, _, height = spec.lower().partition("x")
+        try:
+            block.width, block.height = int(width), int(height)
+        except ValueError:
+            raise ValueError(
+                "image_layout entry %r is not a WIDTHxHEIGHT size" % spec)
+        if block.width <= 0 or block.height <= 0:
+            raise ValueError(
+                "image_layout entry %r is not a WIDTHxHEIGHT size" % spec)
+
+
 def parse_page(markdown):
     lines = markdown.split("\n")
     meta, start = _front_matter(lines)
@@ -294,4 +326,5 @@ def parse_page(markdown):
         index += 1
 
     apply_table_layout(page, meta.get("table_layout", ""))
+    apply_image_layout(page, meta.get("image_layout", ""))
     return page

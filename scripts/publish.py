@@ -351,6 +351,30 @@ def _sync_table_property(client, doc_id, item, block):
             "update_table_property": {"header_row": block.header_row}})
 
 
+def _image_size_mismatch(block, live_block):
+    """True when a matched image is displayed at a size the page does not want."""
+    if not block.width or not block.height:
+        return False
+    image = live_block.get("image") or {}
+    return (image.get("width") != block.width
+            or image.get("height") != block.height)
+
+
+def _sync_image_size(client, doc_id, item, block):
+    """Give an image already in Feishu the display size the page declares.
+
+    Width and height are all that change: the block keeps its token, so the
+    bytes and the block itself are untouched.
+    """
+    image = item["block"].get("image") or {}
+    client.patch_block(doc_id, item["block_id"], {"replace_image": {
+        "token": item.get("token") or image.get("token", ""),
+        "width": block.width,
+        "height": block.height,
+        "align": CENTER,
+    }})
+
+
 def _fill_cell(client, doc_id, cell_id, text, by_id):
     """Write one cell of a row Feishu has just added.
 
@@ -580,9 +604,12 @@ def _create_media(client, doc_id, block, parent, position, max_width=720):
         parent_type="docx_image", parent_node=image_id,
         extra={"drive_route_token": doc_id})
     patch = {"token": token, "align": CENTER}
-    size = _image_size(data, max_width)
-    if size:
-        patch["width"], patch["height"] = size
+    if block.width and block.height:
+        patch["width"], patch["height"] = block.width, block.height
+    else:
+        size = _image_size(data, max_width)
+        if size:
+            patch["width"], patch["height"] = size
     client.patch_block(doc_id, image_id, {"replace_image": patch})
     return image_id
 
@@ -779,6 +806,18 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
         if _table_property_mismatch(block, item["block"]):
             _sync_table_property(client, page.doc_id, item, block)
 
+    # An image replaced in place keeps the size it was first created with, so a
+    # page that declares one gets it here, the same way a table gets its widths.
+    for action in actions:
+        if action["action"] not in ("keep", "ensure_image", "replace_image"):
+            continue
+        block = page.blocks[action["parsed"]]
+        if block.kind != "image":
+            continue
+        item = existing[action["index"]]
+        if _image_size_mismatch(block, item["block"]):
+            _sync_image_size(client, page.doc_id, item, block)
+
     return created_media
 
 
@@ -897,6 +936,28 @@ def _table_property_leftover(page, existing):
     return leftover
 
 
+def _image_size_leftover(page, existing):
+    """Images displayed at a size other than the one the page declares."""
+    parsed = [block for block in page.blocks if block.kind == "image"]
+    live = [item for item in existing if item["kind"] == "image"]
+    if len(parsed) != len(live):
+        # A missing or extra image is already a structural difference.
+        return []
+    leftover = []
+    for block, item in zip(parsed, live):
+        if not _image_size_mismatch(block, item["block"]):
+            continue
+        image = item["block"].get("image") or {}
+        leftover.append({
+            "action": "patch_image_size",
+            "block_id": item["block_id"],
+            "message": "image %s is %sx%s, page wants %dx%d" % (
+                item["block_id"], image.get("width"), image.get("height"),
+                block.width, block.height),
+        })
+    return leftover
+
+
 def publish_page(client, page_key, page, dry_run=False, verify=True):
     blocks = client.list_blocks(page.doc_id)
     existing, by_id = _describe_page(blocks, page, page_key)
@@ -921,6 +982,8 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         print("%s: %d media file(s) would change" % (page_key, changed))
         print("%s: %d table(s) would change width or header"
               % (page_key, len(_table_property_leftover(page, existing))))
+        print("%s: %d image(s) would change size"
+              % (page_key, len(_image_size_leftover(page, existing))))
         print("%s: %d block(s) would be centered"
               % (page_key, center_content(client, page.doc_id, blocks,
                                           dry_run=True)))
@@ -942,6 +1005,7 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
     final_existing, _ = _describe_page(after, page, page_key, created_media)
     left = _remaining(plan(page.blocks, final_existing))
     left += _table_property_leftover(page, final_existing)
+    left += _image_size_leftover(page, final_existing)
     if left:
         print("%s: %d change(s) still pending after publish" % (page_key, len(left)))
         for action in left[:10]:
