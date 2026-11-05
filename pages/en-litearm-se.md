@@ -34,7 +34,7 @@ The release bundles Python, the SDK and the interface, so **you do not need to i
 
 Connect the USB cable → the top bar shows "Connected" → Settings → License activation → fill in the form and submit.
 
-![image](assets/images/en-litearm-se/doxcnxXrZsPECalI45nvzXxDrtb.png)
+![image](assets/images/en-litearm-se/doxcnRGdgk2FuLmOft3Vf1VGMZc.png)
 
 **An unactivated arm cannot be enabled. The first activation needs a network connection, and a different arm needs a new activation.**
 
@@ -44,7 +44,7 @@ Connect the USB cable → the top bar shows "Connected" → Settings → License
 
 Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verify.
 
-![image](assets/images/en-litearm-se/doxcnPyKz9V29UgVg3hSe50HhVd.png)
+![image](assets/images/en-litearm-se/doxcn9OoRbVpFnXoZKIx83QkfOh.png)
 
 ✅ Motion is smooth and STOP takes effect immediately. ⚠️ Clear the workspace and keep a hand on STOP.
 
@@ -97,4 +97,4 @@ More languages, simulation and embodied-AI ecosystems (PyBullet / MuJoCo / Isaac
 - **WeCom**: scan the QR code below
 - When reporting a problem, include: software version, control board firmware version, operating system and reproduction steps
 
-![image](assets/images/en-litearm-se/doxcnclN4R27ix9Kpzk6hdOFnvd.webp)
+![image](assets/images/en-litearm-se/doxcn4LWexP6glK4pTsU2rKqvYg.webp)

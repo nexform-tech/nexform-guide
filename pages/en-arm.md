@@ -9,7 +9,7 @@ image_layout: 780x234
 
 # Robotic Arm Documentation
 
-![image](assets/images/en-arm/doxcnW8QqWIjjnQYzBlQPAJGr1d.jpg)
+![image](assets/images/en-arm/doxcnL0OFzLDrCevCWYjCH0ZJuc.jpg)
 
 **LITEARM series  ·  lightweight  ·  high payload  ·  human-like dexterity**
 
@@ -21,7 +21,7 @@ This center collects the product manuals, quick starts, software development res
 
 ## Products
 
-| ![image](assets/images/en-arm/doxcnFj132RYR0cZuRT2dv4RdPh.png)<br>LITEARM SE | **LITEARM SE**<br>Seven-degree-of-freedom lightweight collaborative arm with a cross wrist, for research, education and embodied-intelligence development.<br>7 DoF  ·  650 mm reach (827 mm with a dexterous hand)  ·  3 kg payload, 5 kg maximum  ·  5.6 kg weight  ·  ±0.1 mm repeatability<br>[Enter the LITEARM SE documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch) |
+| ![image](assets/images/en-arm/doxcn0c7BqNRvgQOftOjYSjS0z2.png)<br>LITEARM SE | **LITEARM SE**<br>Seven-degree-of-freedom lightweight collaborative arm with a cross wrist, for research, education and embodied-intelligence development.<br>7 DoF  ·  650 mm reach (827 mm with a dexterous hand)  ·  3 kg payload, 5 kg maximum  ·  5.6 kg weight  ·  ±0.1 mm repeatability<br>[Enter the LITEARM SE documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch) |
 | --- | --- |
 
 ## Highlights

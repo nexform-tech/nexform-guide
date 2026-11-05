@@ -100,6 +100,14 @@ class ImageLayoutTest(unittest.TestCase):
         blocks = [image(780, 234), {"block_type": 27, "image": {}}]
         self.assertEqual(image_layout(blocks), "")
 
+    def test_an_image_inside_a_table_cell_is_not_listed(self):
+        banner = image(780, 234)
+        banner["parent_id"] = "root"
+        inline = image(240, 180)
+        inline["parent_id"] = "cell"
+        table = {"block_type": 31, "table": {"cells": ["cell"]}}
+        self.assertEqual(image_layout([banner, table, inline]), "780x234")
+
 
 class HeadingShiftTest(unittest.TestCase):
     def test_page_starting_at_heading1_needs_no_shift(self):

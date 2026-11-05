@@ -4,6 +4,7 @@ doc_id: ROljdsnbOo6Ld1xdhDGcYD0pnVs
 wiki_node: CCaYwNqIDirNpskHUmAc6vilnue
 heading_shift: 0
 table_layout: 140,230,100,240,header; 199,378,238,header
+image_layout: 720x607; 720x607
 ---
 
 # LiteGrip
@@ -38,7 +39,7 @@ sudo ip link set can0 up
 
 In the top bar press "Connect" → "Enable". The factory calibration ships with the gripper, so recalibration is normally not needed; recalibrate on the Calibration page if motion feels rough.
 
-![image](assets/images/en-litegrip/doxcnitnLsUUOkxTh9VZi6Yoojf.png)
+![image](assets/images/en-litegrip/doxcnaCkugTjszP9xh4tmULbmXd.png)
 
 *(The image shows the built-in simulation; the real-device interface is the same, with the actual device in the top bar.)*
 
@@ -48,7 +49,7 @@ In the top bar press "Connect" → "Enable". The factory calibration ships with 
 
 Drag the position slider or press "Open all / Close all"; "Grasp" closes and holds at the set gripping force; read position, force and status on the Status and Plots pages.
 
-![image](assets/images/en-litegrip/doxcniWhcHSnzjHPybiUfRnaEjf.png)
+![image](assets/images/en-litegrip/doxcnZKSnN3nzSzoQ6qidjlGGbg.png)
 
 ✅ Motion is smooth and the readings follow the target; "Emergency stop (Esc)" disables and latches immediately.
 

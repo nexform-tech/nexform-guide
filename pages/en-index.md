@@ -9,7 +9,7 @@ image_layout: 780x234
 
 # NEXFORM Documentation Center
 
-![image](assets/images/en-index/doxcnXQlLYWrT6jZFI6fRO2Kkdb.png)
+![image](assets/images/en-index/doxcn3Kh5r8pn6qJYi8mm4JJUth.png)
 
 The single entry point to NEXFORM ROBOTICS product documentation. It covers product manuals, quick starts, SDKs, models and simulation resources for the robot arms, grippers and wheeled robots.
 
@@ -19,7 +19,7 @@ The single entry point to NEXFORM ROBOTICS product documentation. It covers prod
 
 ## Browse by product line
 
-| ![image](assets/images/en-index/doxcnndzcKpXfIOva2PHME9jn2e.png)<br>**Robotic arm · LITEARM**<br>Lightweight seven-axis arm, 3–5 kg payload, ±0.1 mm repeatability.<br>[Browse the arm documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/GkvIwGmV2ioe9dk8DiZcKYQdnPc) | ![image](assets/images/en-index/doxcnqh9Tzvjjp1UdgwiyPmSMIe.png)<br>**Gripper · LiteGrip**<br>Adaptive two-finger parallel gripper, 85 mm effective stroke, Python / C++ / ROS 2.<br>[Browse the gripper documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/JtSTwoa45itK6mkxyNhcO6U5nHg) | ![image](assets/images/en-index/doxcnT8p9x3VbKWuzyr8qmQ1cee.png)<br>**Wheeled robot · W1**<br>Commercial embodied work robot, 430 mm narrow body, lift 1–1.65 m.<br>[Browse the wheeled robot documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/TbOpwCUBLibXHQkrlM6cMw4YnUj) |
+| ![image](assets/images/en-index/doxcnardz1FsqsfFtM6fzF8qC6d.png)<br>**Robotic arm · LITEARM**<br>Lightweight seven-axis arm, 3–5 kg payload, ±0.1 mm repeatability.<br>[Browse the arm documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/GkvIwGmV2ioe9dk8DiZcKYQdnPc) | ![image](assets/images/en-index/doxcnFLrjFrdIEpbMIbxEdOkVZe.png)<br>**Gripper · LiteGrip**<br>Adaptive two-finger parallel gripper, 85 mm effective stroke, Python / C++ / ROS 2.<br>[Browse the gripper documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/JtSTwoa45itK6mkxyNhcO6U5nHg) | ![image](assets/images/en-index/doxcnjPbl7Bn61KXqec6wIL844c.png)<br>**Wheeled robot · W1**<br>Commercial embodied work robot, 430 mm narrow body, lift 1–1.65 m.<br>[Browse the wheeled robot documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/TbOpwCUBLibXHQkrlM6cMw4YnUj) |
 | --- | --- | --- |
 
 ## Quick start

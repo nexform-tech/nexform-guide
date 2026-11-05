@@ -97,15 +97,23 @@ def table_layout(blocks):
 
 
 def image_layout(blocks):
-    """Front matter value recording every image block's display size.
+    """Front matter value recording every page-level image's display size.
 
     One `WIDTHxHEIGHT` spec per image, separated by `;`. The publisher uses it
     to give a translated page the same image sizes as its original, which the
     translated image would otherwise lose.
+
+    An image inside a table cell is not a block of its own on the page: it is a
+    piece of the cell's markup, so the parser and the publisher never give it a
+    size. Counting it here would make the entry count disagree with the page.
     """
+    cell_ids = set()
+    for block in blocks:
+        if block["block_type"] == TABLE:
+            cell_ids.update((block.get("table") or {}).get("cells") or [])
     specs = []
     for block in blocks:
-        if block["block_type"] != IMAGE:
+        if block["block_type"] != IMAGE or block.get("parent_id") in cell_ids:
             continue
         image = block.get("image") or {}
         width, height = image.get("width"), image.get("height")
