@@ -57,7 +57,7 @@ sudo ip link set can0 up
 
 | **文档** | **简介** | **版本 · 日期** | **PDF** |
 | --- | --- | --- | --- |
-| 使用教程 | 开箱清点、夹爪/夹持器安装、电气连接、软件安装与首次使用 | V1.0.1 · 2026-11-04 | 📎 [LiteGrip使用教程.pdf](files/LiteGrip使用教程.pdf) |
+| 使用教程 | 开箱清点、夹爪/夹持器安装、电气连接、软件安装与首次使用 | V1.0.2 · 2026-11-04 | 📎 [LiteGrip使用教程.pdf](files/LiteGrip使用教程.pdf) |
 | 产品手册 | 硬件组成、技术规格、使用与维护、常见问题 | V1.2.0 · 2026-11-03 | 📎 [LiteGrip产品手册.pdf](files/LiteGrip产品手册.pdf) |
 | 软件开发手册 | Python / C++ / ROS 2 SDK、仿真、CAN 协议 | V1.1.2 · 2026-11-03 | 📎 [LiteGrip软件开发手册.pdf](files/LiteGrip软件开发手册.pdf) |
 | LiteGrip Studio 操作手册 | 安装、界面说明、自动标定、命令行选项 | V1.0.1 · 2026-11-03 | 📎 [LiteGrip Studio操作手册.pdf](<files/LiteGrip Studio操作手册.pdf>) |
