@@ -57,6 +57,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CELL_IMAGE_WIDTH = 240
 
+# The children API creates at most nine rows in one table; the rest are appended
+# with insert_table_row, one at a time.
+TABLE_CREATE_ROWS = 9
+
 KIND_BY_TYPE = {
     TEXT: "paragraph",
     BULLET: "bullet",
@@ -312,7 +316,9 @@ def _fill_cell(client, doc_id, cell_id, text, by_id):
 
     A new row's cells hold one empty paragraph each. Those paragraphs are
     reused for the first text pieces, and media or extra paragraphs are created
-    around them, so the cell never loses its last block.
+    around them, so the cell never loses its last block. Empty paragraphs the
+    content does not use are deleted afterwards, else the cell would read back
+    with a blank line the page does not have.
     """
     cell = by_id.get(cell_id) or {}
     spare = []
@@ -353,6 +359,14 @@ def _fill_cell(client, doc_id, cell_id, text, by_id):
                 doc_id, cell_id, [block_payload(block, 0)], position)
             _created_id(response.get("children") or [])
         position += 1
+    if spare:
+        # A cell must keep at least one block, so the empty paragraphs a media
+        # cell does not need are removed only after its content is in place.
+        after = {block["block_id"]: block for block in client.list_blocks(doc_id)}
+        children = (after.get(cell_id) or {}).get("children") or []
+        for index in range(len(children) - 1, -1, -1):
+            if children[index] in spare:
+                client.delete_children(doc_id, cell_id, index, index + 1)
     return created
 
 
@@ -533,15 +547,62 @@ def _create_media(client, doc_id, block, parent, position, max_width=720):
     return image_id
 
 
+def _table_shape(block):
+    """(row count, column count) of a parsed table, refusing ragged rows."""
+    rows = block.rows
+    if not rows or not rows[0]:
+        raise PublishError("table has no cells")
+    columns = len(rows[0])
+    for index, row in enumerate(rows):
+        if len(row) != columns:
+            raise PublishError(
+                "table row %d has %d cells but row 0 has %d"
+                % (index, len(row), columns))
+    return len(rows), columns
+
+
+def _create_table(client, doc_id, block, parent, position):
+    """Create a table block, fill its cells, and return its id.
+
+    The children API builds the table and its empty cells in one call; every
+    cell starts with one empty paragraph, which `_fill_cell` reuses. Only nine
+    rows fit in that call, so the rest are appended before anything is written.
+    """
+    rows, columns = _table_shape(block)
+    data = client.create_children(doc_id, parent,
+                                  [block_payload(block, 0)], position)
+    created = data.get("children") or []
+    table_id = _created_id(created)
+    for row_index in range(min(rows, TABLE_CREATE_ROWS), rows):
+        client.insert_table_row(doc_id, table_id, row_index)
+
+    by_id = {item["block_id"]: item for item in client.list_blocks(doc_id)}
+    table = by_id.get(table_id) or {}
+    cells = (table.get("table") or {}).get("cells") or []
+    if len(cells) < rows * columns:
+        raise PublishError(
+            "table %s has %d cells after creation, expected %d"
+            % (table_id, len(cells), rows * columns))
+    created_media = {}
+    for row_index, row in enumerate(block.rows):
+        for column_index, text in enumerate(row):
+            cell_id = cells[row_index * columns + column_index]
+            created_media.update(_fill_cell(client, doc_id, cell_id, text, by_id))
+    return table_id, created_media
+
+
 def block_payload(block, shift):
     """Feishu children payload for one parsed block.
 
-    Media and tables are not creatable through the children API in one call, so
-    they raise instead of producing a half-configured block.
+    Media are not creatable through the children API in one call, so they raise
+    instead of producing a half-configured block. A table is created together
+    with its empty cells by that same call; `_create_table` fills them after.
     """
     if block.kind == "heading":
-        level = block.level - shift
-        if not 1 <= level <= 9:
+        # The page title is `#`, so a Markdown `##` section is Feishu heading1;
+        # `describe` maps the block type back the same way.
+        level = block.level - shift - 1
+        if not 1 <= level <= 6:
             raise PublishError("heading level %s does not fit this page" % block.level)
         return {"block_type": 2 + level,
                 "heading%d" % level: {"elements": parse_inline(block.text)}}
@@ -559,7 +620,12 @@ def block_payload(block, shift):
                 "code": {"elements": parse_inline(block.text),
                          "style": {"language": language}}}
     if block.kind == "divider":
-        return {"block_type": DIVIDER}
+        return {"block_type": DIVIDER, "divider": {}}
+    if block.kind == "table":
+        rows, columns = _table_shape(block)
+        return {"block_type": TABLE,
+                "table": {"property": {"row_size": min(rows, TABLE_CREATE_ROWS),
+                                       "column_size": columns}}}
     raise PublishError(
         "cannot insert a %s block; add it in Feishu and re-run the export"
         % block.kind)
@@ -620,6 +686,10 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
             if block.kind in ("image", "file"):
                 created_id = _create_media(client, page.doc_id, block, parent,
                                            position)
+            elif block.kind == "table":
+                created_id, table_media = _create_table(
+                    client, page.doc_id, block, parent, position)
+                created_media.update(table_media)
             else:
                 payload = block_payload(block, page.heading_shift)
                 data = client.create_children(page.doc_id, parent, [payload],

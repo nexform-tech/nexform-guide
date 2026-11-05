@@ -1,9 +1,12 @@
 # Page map for the Feishu documentation center.
 #
-# doc_id is the document token used by the docx API. wiki_node is recorded for
-# navigation only: the tenant application cannot create or move wiki nodes.
-# The page files are created by the export step; entries below define the map
-# the publisher will use.
+# doc_id is the document token used by the docx API. wiki_node is the node the
+# page lives under; `POST /wiki/v2/spaces/{id}/nodes` can create one beneath a
+# known parent. The page files are created by the export step; entries below
+# define the map the publisher will use.
+#
+# The first four entries are the Chinese space; the `en-` entries are the
+# English space, one page per node, mirroring the same tree.
 pages:
   - key: index
     title: NEXFORM 文档中心
@@ -25,3 +28,38 @@ pages:
     file: pages/w1.md
     doc_id: XlrSdobZqoW0vExVuhlcYorXnfc
     wiki_node: SFQAwf9oUiR9i6kVhOvcvAsYnUP
+  - key: en-index
+    title: NEXFORM Documentation Center
+    file: pages/en-index.md
+    doc_id: ILXVdj9zyotVDtxEz9ScPpHbn5d
+    wiki_node: XowGwADrZi6CVkkJ2G7cSLqvnxa
+  - key: en-arm
+    title: Robotic Arm Documentation
+    file: pages/en-arm.md
+    doc_id: XofDdNcmKo13OnxZfyQcTYJonrB
+    wiki_node: MXxuwKVWUiAwjGkLefaciG5Nnug
+  - key: en-gripper
+    title: Gripper Documentation
+    file: pages/en-gripper.md
+    doc_id: DK3zdfs3PoBPakx2RCBcDS8JnM0
+    wiki_node: HMzTwWxZRimb5Dka1fScTgQYnYd
+  - key: en-wheeled
+    title: Wheeled Robot Documentation
+    file: pages/en-wheeled.md
+    doc_id: Xvhudnqn1oHfW1x9LzgcSCKengg
+    wiki_node: MaKZwMGnHirJ6Fke4J2cEMwbndf
+  - key: en-litearm-se
+    title: LITEARM SE
+    file: pages/en-litearm-se.md
+    doc_id: HKt4dwlk9ohD97xJr3Vcx7dFnje
+    wiki_node: WYqowLgxAiFCu4kS3WvcQ6UanOJ
+  - key: en-litegrip
+    title: LiteGrip
+    file: pages/en-litegrip.md
+    doc_id: N6tydsybao1A8kxPR4AcktY3nTb
+    wiki_node: DnYewVet5iqPVikv1qqcdSUCntc
+  - key: en-w1
+    title: W1
+    file: pages/en-w1.md
+    doc_id: UrRUdBKiaoaq8mxnqeYcuPvHnwb
+    wiki_node: AKQ4wXPe5iks80kTYlUcoxJcnvb

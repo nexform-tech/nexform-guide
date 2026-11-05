@@ -10,7 +10,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import publish  # noqa: E402
 from markdown_parse import Block  # noqa: E402
-from publish import PublishError, block_payload, describe, sync_media  # noqa: E402
+from publish import (  # noqa: E402
+    TABLE_CREATE_ROWS,
+    PublishError,
+    _table_shape,
+    block_payload,
+    describe,
+    sync_media,
+)
 
 
 def text_block(block_id, content, parent="root", children=None, block_type=2):
@@ -66,9 +73,23 @@ class DescribeTest(unittest.TestCase):
 
 class PayloadTest(unittest.TestCase):
     def test_heading_respects_the_shift(self):
+        # `##` is Feishu heading1 because `#` is the page title.
         payload = block_payload(Block("heading", text="标题", level=2), 0)
-        self.assertEqual(payload["block_type"], 4)
-        self.assertIn("heading2", payload)
+        self.assertEqual(payload["block_type"], 3)
+        self.assertIn("heading1", payload)
+
+    def test_heading_payload_survives_the_describe_round_trip(self):
+        for shift in (0, -1):
+            for level in (2, 3):
+                payload = block_payload(Block("heading", text="标题", level=level), shift)
+                key = "heading%d" % (payload["block_type"] - 2)
+                blocks = [{"block_id": "root", "block_type": 1, "children": ["h"]},
+                          {"block_id": "h", "block_type": payload["block_type"],
+                           "parent_id": "root",
+                           key: {"elements": [{"text_run": {"content": "标题"}}]}}]
+                entries, _ = describe(blocks, "root", shift, "page")
+                self.assertEqual((entries[0]["kind"], entries[0]["level"]),
+                                 ("heading", level))
 
     def test_paragraph(self):
         payload = block_payload(Block("paragraph", text="正文。"), 0)
@@ -82,7 +103,27 @@ class PayloadTest(unittest.TestCase):
         self.assertEqual(payload["code"]["style"]["language"], 7)
 
     def test_divider(self):
-        self.assertEqual(block_payload(Block("divider"), 0), {"block_type": 22})
+        # An empty object is required: {"block_type": 22} alone is rejected by
+        # the API with 1770001 invalid param.
+        self.assertEqual(block_payload(Block("divider"), 0),
+                         {"block_type": 22, "divider": {}})
+
+    def test_table_carries_its_shape(self):
+        block = Block("table", rows=[["a", "b"], ["c", "d"], ["e", "f"]])
+        self.assertEqual(
+            block_payload(block, 0),
+            {"block_type": 31,
+             "table": {"property": {"row_size": 3, "column_size": 2}}})
+
+    def test_table_creation_caps_the_rows(self):
+        rows = [["a", "b"] for _ in range(12)]
+        payload = block_payload(Block("table", rows=rows), 0)
+        self.assertEqual(payload["table"]["property"]["row_size"],
+                         TABLE_CREATE_ROWS)
+
+    def test_ragged_table_is_refused(self):
+        with self.assertRaises(PublishError):
+            _table_shape(Block("table", rows=[["a", "b"], ["c"]]))
 
     def test_media_insertion_is_refused(self):
         with self.assertRaises(PublishError):
@@ -91,6 +132,49 @@ class PayloadTest(unittest.TestCase):
     def test_heading_level_below_one_is_refused(self):
         with self.assertRaises(PublishError):
             block_payload(Block("heading", text="x", level=1), 1)
+
+
+class CellClient:
+    def __init__(self, children):
+        self.children = {"cell": list(children)}
+        self.deleted = []
+
+    def list_blocks(self, document_id):
+        return [{"block_id": "cell", "block_type": 32,
+                 "children": list(self.children["cell"])}]
+
+    def delete_children(self, document_id, parent_id, start_index, end_index):
+        self.deleted.append((parent_id, start_index, end_index))
+        del self.children[parent_id][start_index:end_index]
+
+
+class FillCellTest(unittest.TestCase):
+    def by_id(self):
+        return {"cell": {"block_id": "cell", "block_type": 32,
+                         "children": ["empty"]},
+                "empty": text_block("empty", "", "cell")}
+
+    def test_media_cell_drops_the_empty_paragraph_it_does_not_use(self):
+        client = CellClient(["empty"])
+
+        def fake_media(client_, doc_id, block, parent, position, max_width=720):
+            client_.children[parent].insert(position, "img")
+            return "img"
+
+        with mock.patch.object(publish, "_create_media", fake_media):
+            created = publish._fill_cell(client, "doc", "cell",
+                                         "![image](assets/a.png)", self.by_id())
+        self.assertEqual(client.children["cell"], ["img"])
+        self.assertEqual(client.deleted, [("cell", 1, 2)])
+        self.assertEqual(created, {"img": "assets/a.png"})
+
+    def test_text_reuses_the_empty_paragraph(self):
+        client = CellClient(["empty"])
+        with mock.patch.object(publish, "_patch_elements") as patched:
+            publish._fill_cell(client, "doc", "cell", "hello", self.by_id())
+        patched.assert_called_once_with(client, "doc", "empty", "hello")
+        self.assertEqual(client.children["cell"], ["empty"])
+        self.assertEqual(client.deleted, [])
 
 
 class FakeClient:

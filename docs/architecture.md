@@ -97,12 +97,12 @@ as a failed publish.
 - A table can be created with at most 9 rows; rows added later go in one at a
   time.
 - Creating a text or heading block with an empty `elements` array fails.
-- Text-like blocks, images and files can be inserted, and a table can gain rows
-  at its end. Media inside a grid column and whole tables still have to be added
-  in Feishu first and exported.
-- The tenant application can write existing document IDs but cannot create or
-  move wiki nodes. New pages are created in Feishu first, then added to
-  `feishu_docs.yaml`.
+- Text-like blocks, images, files and whole tables can be inserted, and a table
+  can gain rows at its end. Media inside a grid column still has to be added in
+  Feishu first and exported.
+- The tenant application can create a wiki node under a known parent
+  (`POST /wiki/v2/spaces/{id}/nodes`) but cannot list the top level of the
+  space (`131006`). Record the returned tokens in `feishu_docs.yaml`.
 - The Open Platform rate-limits writes. Publish serially and back off on 429.
 - Publishing is one way. An edit made directly in Feishu is overwritten by the
   next publish.

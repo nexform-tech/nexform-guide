@@ -19,6 +19,11 @@ import uuid
 
 BASE = "https://open.feishu.cn/open-apis"
 
+# `upload_all` takes one file of at most 20 MB. Larger files use the multipart
+# flow, which always slices the body into 4 MB parts.
+UPLOAD_ALL_LIMIT = 20 * 1024 * 1024
+UPLOAD_BLOCK = 4 * 1024 * 1024
+
 
 class FeishuError(RuntimeError):
     """An API call returned a non-zero code or an HTTP error."""
@@ -145,8 +150,14 @@ class FeishuClient:
         ))
 
     def upload_media(self, file_name, data, parent_type, parent_node, extra=None):
-        """Upload one file to a document's media store and return its token."""
-        boundary = "----nexform%s" % uuid.uuid4().hex
+        """Upload one file to a document's media store and return its token.
+
+        `upload_all` refuses a body over 20 MB, so a bigger file goes through
+        the multipart flow: prepare, one call per 4 MB part, then finish.
+        """
+        if len(data) > UPLOAD_ALL_LIMIT:
+            return self._upload_multipart(file_name, data, parent_type,
+                                          parent_node, extra)
         fields = [
             ("file_name", file_name),
             ("parent_type", parent_type),
@@ -155,6 +166,35 @@ class FeishuClient:
         ]
         if extra is not None:
             fields.append(("extra", json.dumps(extra)))
+        payload = self._post_form("/drive/v1/medias/upload_all", fields,
+                                  file_name, data)
+        return self._check(payload)["file_token"]
+
+    def _upload_multipart(self, file_name, data, parent_type, parent_node, extra):
+        body = {"file_name": file_name, "parent_type": parent_type,
+                "parent_node": parent_node, "size": len(data)}
+        if extra is not None:
+            body["extra"] = json.dumps(extra)
+        prepared = self._check(self.request(
+            "POST", "/drive/v1/medias/upload_prepare", body=body))
+        upload_id = prepared["upload_id"]
+        block_size = prepared.get("block_size") or UPLOAD_BLOCK
+        parts = [data[start:start + block_size]
+                 for start in range(0, len(data), block_size)]
+        for seq, part in enumerate(parts):
+            payload = self._post_form(
+                "/drive/v1/medias/upload_part",
+                [("upload_id", upload_id), ("seq", str(seq)),
+                 ("size", str(len(part)))],
+                file_name, part)
+            self._check(payload)
+        finished = self._check(self.request(
+            "POST", "/drive/v1/medias/upload_finish",
+            body={"upload_id": upload_id, "block_num": len(parts)}))
+        return finished["file_token"]
+
+    def _post_form(self, path, fields, file_name, data, timeout=120):
+        boundary = "----nexform%s" % uuid.uuid4().hex
         chunks = []
         for name, value in fields:
             chunks.append(
@@ -168,20 +208,25 @@ class FeishuClient:
         )
         chunks.append(data)
         chunks.append(("\r\n--%s--\r\n" % boundary).encode("utf-8"))
-        body = b"".join(chunks)
         req = urllib.request.Request(
-            BASE + "/drive/v1/medias/upload_all",
-            data=body,
+            BASE + path,
+            data=b"".join(chunks),
             headers={
                 "Authorization": "Bearer " + self.token(),
                 "Content-Type": "multipart/form-data; boundary=" + boundary,
             },
             method="POST",
         )
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                payload = json.loads(resp.read())
-        except urllib.error.HTTPError as exc:
-            raise FeishuError("upload failed: HTTP %s: %s"
-                              % (exc.code, exc.read()[:500]))
-        return self._check(payload)["file_token"]
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    return json.loads(resp.read())
+            except urllib.error.HTTPError as exc:
+                raise FeishuError("upload failed: HTTP %s: %s"
+                                  % (exc.code, exc.read()[:500]))
+            except urllib.error.URLError:
+                # A dropped connection mid-upload is worth retrying; the
+                # server keeps each part on its own.
+                if attempt == 2:
+                    raise
+                time.sleep(2 * (attempt + 1))
