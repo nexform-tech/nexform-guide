@@ -56,6 +56,47 @@ Two permissions decide this, and neither one is your Feishu account.
    application credentials for a tenant access token; Feishu never learns which
    person or workflow asked.
 
+### Another person or another machine
+
+A contributor on a different machine needs the repository and nothing else from
+Feishu:
+
+1. Get write access to `nexform-guide`.
+2. Clone it and sign in with `gh auth login`, or add an SSH key, since the origin
+   is an SSH URL.
+3. Open the pull request. CI publishes as the application. That machine needs no
+   Feishu credentials and no OAuth.
+
+Feishu credentials are only needed to run `export.py`, `publish.py`,
+`sync_files.py`, or another API call locally:
+
+- `~/.config/feishu.env` holds the application ID and secret. Copy it over a
+  secure channel, keep it readable only by its owner, and never commit it.
+- `~/.config/feishu_user.json` holds a user access token for the calls the
+  application cannot make as itself: creating or deleting wiki nodes, and
+  reading drive metadata for documents it cannot see. It expires after two
+  hours; the refresh token lasts thirty days. OAuth authorises whoever clicks
+  the link, so each person must issue their own file. Do not share it.
+- The OAuth helper is not in this repository; recreate it on the new machine.
+  The scopes used are `docx:document`, `drive:drive` and `wiki:wiki`, plus
+  `wiki:node:create` for deleting nodes.
+- Python 3 with `pyyaml`.
+
+On the Feishu side, the application writes only where it is an editable
+collaborator. Setting a document's link sharing to "organisation can edit"
+(`tenant_editable`) is enough. Adding an application as a collaborator through
+the API is not supported for `member_type: appid` (it returns `1063001`); add it
+from the Feishu UI instead.
+
+The byline under a page title is the wiki node creator, not the last editor.
+Publishing as the application never changes it, and a new contributor
+publishing through CI will not appear there. Only recreating the node with that
+person's user token changes the name, and the URL changes with it.
+
+The application secret is a tenant-level credential. Prefer the repository and
+CI; if someone needs local API access, give them their own application rather
+than a copy of this secret.
+
 ### The Feishu application
 
 - The application is a tenant-owned custom app (自建应用) in the NEXFORM Feishu
