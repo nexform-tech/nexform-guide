@@ -125,6 +125,16 @@ class PayloadTest(unittest.TestCase):
         with self.assertRaises(PublishError):
             _table_shape(Block("table", rows=[["a", "b"], ["c"]]))
 
+    def test_table_carries_declared_widths_and_header(self):
+        block = Block("table", rows=[["a", "b"], ["c", "d"]],
+                      column_width=[240, 540], header_row=True)
+        self.assertEqual(
+            block_payload(block, 0),
+            {"block_type": 31,
+             "table": {"property": {"row_size": 2, "column_size": 2,
+                                    "column_width": [240, 540],
+                                    "header_row": True}}})
+
     def test_media_insertion_is_refused(self):
         with self.assertRaises(PublishError):
             block_payload(Block("image", target="assets/a.png"), 0)
@@ -494,6 +504,61 @@ class ExecuteTest(unittest.TestCase):
         parsed = Block("table", rows=[["第一行<br>第二行"]])
         with self.assertRaises(PublishError):
             publish._patch_table(FakeClient(b""), "doc", item, parsed, by_id)
+
+
+class PropertyClient:
+    def __init__(self):
+        self.patches = []
+
+    def patch_block(self, document_id, block_id, body):
+        self.patches.append((block_id, body))
+
+
+def live_table(widths, header=False):
+    prop = {"column_size": len(widths), "row_size": 1, "column_width": widths}
+    if header:
+        prop["header_row"] = True
+    return {"block_id": "t", "block_type": 31, "table": {"property": prop}}
+
+
+class TablePropertyTest(unittest.TestCase):
+    def item(self, block):
+        return {"block_id": block["block_id"], "block": block}
+
+    def test_every_width_and_the_header_are_patched(self):
+        client = PropertyClient()
+        block = Block("table", rows=[["a", "b"]], column_width=[240, 540],
+                      header_row=True)
+        publish._sync_table_property(client, "doc", self.item(live_table([100, 100])),
+                                     block)
+        self.assertEqual(client.patches, [
+            ("t", {"update_table_property": {"column_width": 240, "column_index": 0}}),
+            ("t", {"update_table_property": {"column_width": 540, "column_index": 1}}),
+            ("t", {"update_table_property": {"header_row": True}}),
+        ])
+
+    def test_matching_properties_are_left_alone(self):
+        client = PropertyClient()
+        block = Block("table", rows=[["a", "b"]], column_width=[240, 540])
+        publish._sync_table_property(client, "doc",
+                                     self.item(live_table([240, 540])), block)
+        self.assertEqual(client.patches, [])
+
+    def test_a_stale_width_is_reported_as_pending(self):
+        page = types.SimpleNamespace(blocks=[
+            Block("table", rows=[["a", "b"]], column_width=[240, 540])])
+        existing = [{"kind": "table", "block_id": "t",
+                     "block": live_table([100, 100])}]
+        leftover = publish._table_property_leftover(page, existing)
+        self.assertEqual(len(leftover), 1)
+        self.assertEqual(leftover[0]["block_id"], "t")
+
+    def test_a_matching_table_is_not_reported(self):
+        page = types.SimpleNamespace(blocks=[
+            Block("table", rows=[["a", "b"]], column_width=[240, 540])])
+        existing = [{"kind": "table", "block_id": "t",
+                     "block": live_table([240, 540])}]
+        self.assertEqual(publish._table_property_leftover(page, existing), [])
 
 
 if __name__ == "__main__":

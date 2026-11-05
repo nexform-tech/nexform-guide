@@ -84,6 +84,31 @@ class BlocksTest(unittest.TestCase):
         self.assertEqual(blocks[0].rows[1], ["x | y", "z"])
 
 
+class TableLayoutTest(unittest.TestCase):
+    def parse(self, layout, body):
+        header = HEADER.replace(
+            "heading_shift: -1",
+            "heading_shift: -1\ntable_layout: %s" % layout)
+        return parse_page(header + "\n" + body).blocks
+
+    def test_layout_attaches_widths_and_header(self):
+        blocks = self.parse(
+            "260,260,260; 240,540,header",
+            "| a | b | c |\n| --- | --- | --- |\n\n"
+            "| x | y |\n| --- | --- |\n")
+        self.assertEqual([b.column_width for b in blocks],
+                         [[260, 260, 260], [240, 540]])
+        self.assertEqual([b.header_row for b in blocks], [False, True])
+
+    def test_entry_count_must_match_the_tables(self):
+        with self.assertRaises(ValueError):
+            self.parse("260,260,260", "| a | b |\n| --- | --- |\n")
+
+    def test_width_count_must_match_the_columns(self):
+        with self.assertRaises(ValueError):
+            self.parse("260", "| a | b |\n| --- | --- |\n")
+
+
 class InlineTest(unittest.TestCase):
     def test_plain_text(self):
         self.assertEqual(parse_inline("hello")[0]["text_run"]["content"], "hello")

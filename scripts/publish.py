@@ -311,6 +311,29 @@ def _patch_table(client, doc_id, item, parsed, by_id, row_limit=None):
                 _patch_elements(client, doc_id, child_id, piece)
 
 
+def _table_property_mismatch(block, live_block):
+    """True when a matched table's width or header row differs from the page."""
+    if not block.column_width:
+        return False
+    prop = (live_block.get("table") or {}).get("property") or {}
+    widths = [int(width) for width in (prop.get("column_width") or [])]
+    return (widths != list(block.column_width)
+            or bool(prop.get("header_row")) != bool(block.header_row))
+
+
+def _sync_table_property(client, doc_id, item, block):
+    """Patch column widths and the header row of a table already in Feishu."""
+    prop = (item["block"].get("table") or {}).get("property") or {}
+    if [int(width) for width in (prop.get("column_width") or [])] != list(block.column_width):
+        for index, width in enumerate(block.column_width):
+            client.patch_block(doc_id, item["block_id"], {
+                "update_table_property": {"column_width": width,
+                                          "column_index": index}})
+    if bool(prop.get("header_row")) != bool(block.header_row):
+        client.patch_block(doc_id, item["block_id"], {
+            "update_table_property": {"header_row": block.header_row}})
+
+
 def _fill_cell(client, doc_id, cell_id, text, by_id):
     """Write one cell of a row Feishu has just added.
 
@@ -547,6 +570,21 @@ def _create_media(client, doc_id, block, parent, position, max_width=720):
     return image_id
 
 
+def _table_property(block):
+    """The `table.property` payload for a parsed table.
+
+    Widths and the header row come from the page's `table_layout` front matter,
+    so an English page can carry the same column widths as its Chinese twin.
+    """
+    rows, columns = _table_shape(block)
+    prop = {"row_size": min(rows, TABLE_CREATE_ROWS), "column_size": columns}
+    if block.column_width:
+        prop["column_width"] = list(block.column_width)
+    if block.header_row:
+        prop["header_row"] = True
+    return prop
+
+
 def _table_shape(block):
     """(row count, column count) of a parsed table, refusing ragged rows."""
     rows = block.rows
@@ -623,9 +661,7 @@ def block_payload(block, shift):
         return {"block_type": DIVIDER, "divider": {}}
     if block.kind == "table":
         rows, columns = _table_shape(block)
-        return {"block_type": TABLE,
-                "table": {"property": {"row_size": min(rows, TABLE_CREATE_ROWS),
-                                       "column_size": columns}}}
+        return {"block_type": TABLE, "table": {"property": _table_property(block)}}
     raise PublishError(
         "cannot insert a %s block; add it in Feishu and re-run the export"
         % block.kind)
@@ -713,6 +749,19 @@ def _execute(client, page, page_key, actions, existing, by_id, root_id):
         client.delete_children(page.doc_id, parent, position, position + 1)
         del siblings[position]
 
+    # Tables created by this publish already carry their widths; the ones that
+    # were already in Feishu get their property patched in place, so the cells
+    # and their comments survive.
+    for action in actions:
+        if action["action"] not in ("keep", "patch_table", "extend_table"):
+            continue
+        block = page.blocks[action["parsed"]]
+        if block.kind != "table":
+            continue
+        item = existing[action["index"]]
+        if _table_property_mismatch(block, item["block"]):
+            _sync_table_property(client, page.doc_id, item, block)
+
     return created_media
 
 
@@ -757,6 +806,30 @@ def _remaining(actions):
             if action["action"] not in ("keep", "ensure_image", "ensure_file")]
 
 
+def _table_property_leftover(page, existing):
+    """Tables whose live width or header row still differs from the page."""
+    parsed = [block for block in page.blocks if block.kind == "table"]
+    live = [item for item in existing if item["kind"] == "table"]
+    if len(parsed) != len(live):
+        # A missing or extra table is already a structural difference.
+        return []
+    leftover = []
+    for block, item in zip(parsed, live):
+        if not _table_property_mismatch(block, item["block"]):
+            continue
+        prop = (item["block"].get("table") or {}).get("property") or {}
+        leftover.append({
+            "action": "patch_table_property",
+            "block_id": item["block_id"],
+            "message": "table %s has widths %s (header %s), page wants %s "
+                       "(header %s)" % (
+                           item["block_id"], prop.get("column_width"),
+                           bool(prop.get("header_row")), block.column_width,
+                           block.header_row),
+        })
+    return leftover
+
+
 def publish_page(client, page_key, page, dry_run=False, verify=True):
     blocks = client.list_blocks(page.doc_id)
     existing, by_id = _describe_page(blocks, page, page_key)
@@ -779,6 +852,8 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         changed = sync_media(client, page.doc_id, blocks, by_id, page_key,
                              dry_run=True)
         print("%s: %d media file(s) would change" % (page_key, changed))
+        print("%s: %d table(s) would change width or header"
+              % (page_key, len(_table_property_leftover(page, existing))))
         return 0
 
     root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
@@ -793,6 +868,7 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
     after = client.list_blocks(page.doc_id)
     final_existing, _ = _describe_page(after, page, page_key, created_media)
     left = _remaining(plan(page.blocks, final_existing))
+    left += _table_property_leftover(page, final_existing)
     if left:
         print("%s: %d change(s) still pending after publish" % (page_key, len(left)))
         for action in left[:10]:

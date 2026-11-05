@@ -22,7 +22,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from markdown_render import HEADING_LEVELS, Renderer, heading_title  # noqa: E402
+from markdown_render import (  # noqa: E402
+    HEADING_LEVELS,
+    TABLE,
+    Renderer,
+    heading_title,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGE_MAGIC = [
@@ -68,7 +73,29 @@ def heading_shift(blocks):
     return 2 - min(levels)
 
 
-def front_matter(page, shift=0):
+def table_layout(blocks):
+    """Front matter value recording every table's column widths and header row.
+
+    One spec per table, separated by `;`; each lists the pixel widths and ends
+    with `header` when the first row is a header row. The publisher uses it to
+    give a translated page the same table layout as its original.
+    """
+    specs = []
+    for block in blocks:
+        if block["block_type"] != TABLE:
+            continue
+        prop = (block.get("table") or {}).get("property") or {}
+        widths = prop.get("column_width") or []
+        if not widths:
+            return ""
+        spec = ",".join(str(width) for width in widths)
+        if prop.get("header_row"):
+            spec += ",header"
+        specs.append(spec)
+    return "; ".join(specs)
+
+
+def front_matter(page, shift=0, layout=""):
     lines = [
         "---",
         "title: %s" % page["title"],
@@ -77,6 +104,8 @@ def front_matter(page, shift=0):
     if page.get("wiki_node"):
         lines.append("wiki_node: %s" % page["wiki_node"])
     lines.append("heading_shift: %d" % shift)
+    if layout:
+        lines.append("table_layout: %s" % layout)
     lines.append("---")
     return "\n".join(lines)
 
@@ -111,7 +140,7 @@ def export_page(client, page):
     renderer = Renderer(blocks, download_image, file_link, heading_shift=shift)
     body = renderer.render(root["block_id"])
     markdown = "%s\n\n%s\n\n%s\n" % (
-        front_matter(page, shift),
+        front_matter(page, shift, table_layout(blocks)),
         heading_title(page["title"]),
         body,
     )
