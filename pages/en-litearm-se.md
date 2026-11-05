@@ -15,9 +15,9 @@ LITEARM SE is NEXFORM ROBOTICS' seven-degree-of-freedom lightweight collaborativ
 
 ### 1｜Mount the arm (about 20 minutes)
 
-📎 [LITEARM-SE-user-guide.pdf](files/LITEARM-SE-user-guide.pdf)
+[Chapters 2–5 of the Arm User Guide](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ#doxcnLgCGTW56Mb7PB5dJ2444Oe)
 
-Chapters 2–5 of the Arm User Guide cover mounting. For a desktop mount read chapters 2, 3 and 5; for a column mount read chapters 2, 4 and 5.
+For a desktop mount read chapters 2, 3 and 5; for a column mount read chapters 2, 4 and 5.
 
 **Mount everything first, then wire it, then power it on.**
 
