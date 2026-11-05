@@ -61,6 +61,10 @@ CELL_IMAGE_WIDTH = 240
 # with insert_table_row, one at a time.
 TABLE_CREATE_ROWS = 9
 
+# Table cells and images are centered like the Chinese pages. The docx block
+# model carries no vertical alignment, so this is the only one the API sets.
+CENTER = 2
+
 KIND_BY_TYPE = {
     TEXT: "paragraph",
     BULLET: "bullet",
@@ -280,7 +284,7 @@ def _is_media_piece(piece):
     return bool(IMAGE_RE.match(piece) or FILE_RE.match(piece))
 
 
-def _cell_text(block):
+def _cell_plain_text(block):
     """The plain text a cell's text block holds, empty when it carries nothing."""
     elements = ((block.get("text") or {}).get("elements")) or []
     return "".join((element.get("text_run") or {}).get("content") or ""
@@ -313,7 +317,8 @@ def _patch_table(client, doc_id, item, parsed, by_id, row_limit=None):
             padding = text_children[len(text_pieces):]
             if (len(media_children) != len(media)
                     or len(text_children) < len(text_pieces)
-                    or any(_cell_text(by_id.get(c, {})).strip() for c in padding)):
+                    or any(_cell_plain_text(by_id.get(c, {})).strip()
+                           for c in padding)):
                 raise PublishError(
                     "table cell %s has %d children but the page has %d text "
                     "lines and %d media; edit that cell in Feishu and re-run "
@@ -574,7 +579,7 @@ def _create_media(client, doc_id, block, parent, position, max_width=720):
         os.path.basename(block.target), data,
         parent_type="docx_image", parent_node=image_id,
         extra={"drive_route_token": doc_id})
-    patch = {"token": token, "align": 1}
+    patch = {"token": token, "align": CENTER}
     size = _image_size(data, max_width)
     if size:
         patch["width"], patch["height"] = size
@@ -813,6 +818,56 @@ def sync_media(client, doc_id, blocks, by_id, page_key, skip=(), dry_run=False):
     return changed
 
 
+def _center_text(client, doc_id, block, dry_run=False):
+    """Center one text block; False when it is already centered."""
+    style = (block.get("text") or {}).get("style") or {}
+    if style.get("align") == CENTER:
+        return False
+    if not dry_run:
+        client.patch_block(doc_id, block["block_id"], {
+            "update_text_style": {"style": {"align": CENTER}, "fields": [1]}})
+    return True
+
+
+def _center_image(client, doc_id, block, dry_run=False):
+    """Center one image block; False when it is already centered."""
+    image = block.get("image") or {}
+    token = image.get("token")
+    if image.get("align") == CENTER or not token:
+        return False
+    if not dry_run:
+        # Width and height are left out, so the size stays as it is.
+        client.patch_block(doc_id, block["block_id"],
+                           {"replace_image": {"token": token,
+                                              "align": CENTER}})
+    return True
+
+
+def center_content(client, doc_id, blocks, dry_run=False):
+    """Center every table cell's text and every image, as the Chinese pages are.
+
+    The docx block model has no vertical alignment, so a cell's content can
+    only be centered horizontally through the API. Returns the number of blocks
+    that needed changing.
+    """
+    by_id = {block["block_id"]: block for block in blocks}
+    cell_text = set()
+    for block in blocks:
+        if block.get("block_type") != TABLE:
+            continue
+        for cell_id in (block.get("table") or {}).get("cells") or []:
+            for child_id in (by_id.get(cell_id) or {}).get("children") or []:
+                if by_id.get(child_id, {}).get("block_type") == TEXT:
+                    cell_text.add(child_id)
+    changed = 0
+    for block in blocks:
+        if block.get("block_type") == IMAGE:
+            changed += _center_image(client, doc_id, block, dry_run)
+        elif block["block_id"] in cell_text:
+            changed += _center_text(client, doc_id, block, dry_run)
+    return changed
+
+
 def _remaining(actions):
     return [action for action in actions
             if action["action"] not in ("keep", "ensure_image", "ensure_file")]
@@ -866,6 +921,9 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
         print("%s: %d media file(s) would change" % (page_key, changed))
         print("%s: %d table(s) would change width or header"
               % (page_key, len(_table_property_leftover(page, existing))))
+        print("%s: %d block(s) would be centered"
+              % (page_key, center_content(client, page.doc_id, blocks,
+                                          dry_run=True)))
         return 0
 
     root_id = next(block["block_id"] for block in blocks if block["block_type"] == 1)
@@ -874,10 +932,13 @@ def publish_page(client, page_key, page, dry_run=False, verify=True):
     changed = sync_media(client, page.doc_id, blocks, by_id, page_key, covered)
     print("%s: %d media file(s) updated" % (page_key, changed))
 
+    after = client.list_blocks(page.doc_id)
+    print("%s: %d block(s) centered"
+          % (page_key, center_content(client, page.doc_id, after)))
+
     if not verify:
         return 0
 
-    after = client.list_blocks(page.doc_id)
     final_existing, _ = _describe_page(after, page, page_key, created_media)
     left = _remaining(plan(page.blocks, final_existing))
     left += _table_property_leftover(page, final_existing)
