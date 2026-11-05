@@ -8,8 +8,12 @@
 # A file that two pages reference appears once here. When a source document is
 # renamed, update the page Markdown and this manifest in the same commit.
 #
-# NEXFORM_W1产品说明书.pdf is absent on purpose: no repository owns it yet, so the
-# copy in files/ is the only one and this repository is its source.
+# NEXFORM_W1产品说明书.pdf and W1-Product-Manual.pdf are absent on purpose: no
+# repository owns the W1 manual yet, so the copies in files/ are the only ones
+# and this repository is their source.
+#
+# The English editions carry English file names for the links in the English
+# pages; several point at the same source path as a Chinese copy.
 files:
   LITEARM-SE机械臂使用教程.pdf:
     repo: nexform-tech/litearm-setup
@@ -79,3 +83,65 @@ files:
     repo: nexform-tech/litearm-studio
     release: v0.24.0
     asset: litearm-studio_0.24.0_amd64.deb
+
+  # English editions
+  LITEARM-SE-user-guide.pdf:
+    repo: nexform-tech/litearm-setup
+    path: LITEARM-SE-user-guide.pdf
+  LITEARM-SE-product-manual.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-product-manual.pdf
+  LITEARM-SE-software-development-manual.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-software-development-manual.pdf
+  LITEARM-SE-end-connector-drawing.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE末端连接件图纸.pdf
+  LITEARM-SE-dh-parameters.pdf:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE DH参数.pdf
+  arm-base-plate-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/base-plate-dimensions.pdf
+  mounting-flange-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/mounting-flange-dimensions.pdf
+  end-mounting-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/end-mounting-dimensions.pdf
+  workspace-envelope.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/workspace-envelope.pdf
+  drooping-envelope.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/drooping-envelope.pdf
+  gripper-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/gripper-dimensions.pdf
+  holder-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/holder-dimensions.pdf
+  o6-hand-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/o6-hand-dimensions.pdf
+  lingxin-hand-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/lingxin-hand-dimensions.pdf
+  LiteGrip-Usage-Tutorial.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip-Usage-Tutorial.pdf
+  LiteGrip-Product-Manual.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip-Product-Manual.pdf
+  LiteGrip-Software-Development-Manual.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip-Software-Development-Manual.pdf
+  LiteGrip-Studio-Operation-Manual.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: LiteGrip-Studio-Operation-Manual.pdf
+  gripper-assembly.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: drawings/gripper-assembly.pdf
+  holder-assembly.pdf:
+    repo: nexform-tech/litegrip-docs
+    path: drawings/holder-assembly.pdf
