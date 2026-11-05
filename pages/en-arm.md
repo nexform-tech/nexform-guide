@@ -3,6 +3,7 @@ title: Robotic Arm Documentation
 doc_id: XofDdNcmKo13OnxZfyQcTYJonrB
 wiki_node: MXxuwKVWUiAwjGkLefaciG5Nnug
 heading_shift: -1
+table_layout: 300,480; 390,390; 240,540,header
 ---
 
 # Robotic Arm Documentation

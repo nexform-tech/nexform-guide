@@ -3,6 +3,7 @@ title: NEXFORM 文档中心
 doc_id: Sfntd1709obWjSxMPH8cNWdInyg
 wiki_node: R5z5w4Ueqizz7Ykdet4cUdp7n5b
 heading_shift: -1
+table_layout: 260,260,260; 260,260,260; 240,540,header
 ---
 
 # NEXFORM 文档中心

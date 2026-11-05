@@ -6,7 +6,12 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from export import front_matter, heading_shift, image_extension  # noqa: E402
+from export import (  # noqa: E402
+    front_matter,
+    heading_shift,
+    image_extension,
+    table_layout,
+)
 
 
 class ImageExtensionTest(unittest.TestCase):
@@ -38,6 +43,36 @@ class FrontMatterTest(unittest.TestCase):
         self.assertEqual(
             front_matter(page, -1), "---\ntitle: x\ndoc_id: y\nheading_shift: -1\n---"
         )
+
+    def test_table_layout_is_written_when_given(self):
+        page = {"title": "x", "doc_id": "y"}
+        self.assertEqual(
+            front_matter(page, 0, "260,260,260; 240,540,header"),
+            "---\ntitle: x\ndoc_id: y\nheading_shift: 0\n"
+            "table_layout: 260,260,260; 240,540,header\n---",
+        )
+
+
+def table(widths, header=False):
+    prop = {"column_width": widths}
+    if header:
+        prop["header_row"] = True
+    return {"block_type": 31, "table": {"property": prop}}
+
+
+class TableLayoutTest(unittest.TestCase):
+    def test_orders_specs_by_document_position(self):
+        blocks = [{"block_type": 2}, table([260, 260, 260]),
+                  table([240, 540], header=True)]
+        self.assertEqual(table_layout(blocks),
+                         "260,260,260; 240,540,header")
+
+    def test_no_tables_leaves_the_front_matter_alone(self):
+        self.assertEqual(table_layout([{"block_type": 2}]), "")
+
+    def test_a_table_without_widths_disables_the_line(self):
+        blocks = [table([260, 260, 260]), {"block_type": 31, "table": {}}]
+        self.assertEqual(table_layout(blocks), "")
 
 
 class HeadingShiftTest(unittest.TestCase):

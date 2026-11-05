@@ -3,6 +3,7 @@ title: LITEARM SE
 doc_id: G3IjdtJ7doL1s0x9KbKcnZPxnrf
 wiki_node: RsJPwDE1Ui0aEQkGjIgcyqbwn4D
 heading_shift: 0
+table_layout: 330,490,header; 140,230,100,240,header; 199,378,238,header
 ---
 
 # LITEARM SE

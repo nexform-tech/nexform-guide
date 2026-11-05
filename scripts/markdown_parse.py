@@ -46,6 +46,8 @@ class Block:
     target: str = ""   # image path or file path
     name: str = ""     # file display name
     rows: list = field(default_factory=list)  # table rows, each a list of cell strings
+    column_width: list = field(default_factory=list)  # table column widths in px
+    header_row: bool = False  # the table's first row is a header row
 
     def signature(self):
         """Identity used to align a parsed block with the block already in Feishu."""
@@ -162,6 +164,37 @@ def _split_row(line):
     return [cell.strip().replace("\\|", "|") for cell in cells]
 
 
+def apply_table_layout(page, value):
+    """Attach the front matter's table widths to the page's tables, in order.
+
+    The value is one spec per table, separated by `;`. A spec lists the column
+    widths in pixels and ends with `header` when the first row is a header row:
+
+        table_layout: 260,260,260; 260,260,260; 240,540,header
+    """
+    tables = [block for block in page.blocks if block.kind == "table"]
+    if not value.strip():
+        return
+    specs = [spec.strip() for spec in value.split(";") if spec.strip()]
+    if len(specs) != len(tables):
+        raise ValueError(
+            "table_layout has %d entries but the page has %d tables"
+            % (len(specs), len(tables)))
+    for block, spec in zip(tables, specs):
+        parts = [part.strip() for part in spec.split(",") if part.strip()]
+        header = bool(parts) and parts[-1].lower() == "header"
+        if header:
+            parts = parts[:-1]
+        widths = [int(part) for part in parts]
+        columns = len(block.rows[0]) if block.rows else 0
+        if len(widths) != columns:
+            raise ValueError(
+                "table_layout entry %r has %d widths but the table has %d columns"
+                % (spec, len(widths), columns))
+        block.column_width = widths
+        block.header_row = header
+
+
 def parse_page(markdown):
     lines = markdown.split("\n")
     meta, start = _front_matter(lines)
@@ -260,4 +293,5 @@ def parse_page(markdown):
         page.blocks.append(Block(kind="paragraph", text=stripped))
         index += 1
 
+    apply_table_layout(page, meta.get("table_layout", ""))
     return page

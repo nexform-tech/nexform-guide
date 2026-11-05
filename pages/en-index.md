@@ -3,6 +3,7 @@ title: NEXFORM Documentation Center
 doc_id: ILXVdj9zyotVDtxEz9ScPpHbn5d
 wiki_node: XowGwADrZi6CVkkJ2G7cSLqvnxa
 heading_shift: -1
+table_layout: 260,260,260; 260,260,260; 240,540,header
 ---
 
 # NEXFORM Documentation Center
