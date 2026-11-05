@@ -280,6 +280,13 @@ def _is_media_piece(piece):
     return bool(IMAGE_RE.match(piece) or FILE_RE.match(piece))
 
 
+def _cell_text(block):
+    """The plain text a cell's text block holds, empty when it carries nothing."""
+    elements = ((block.get("text") or {}).get("elements")) or []
+    return "".join((element.get("text_run") or {}).get("content") or ""
+                   for element in elements)
+
+
 def _patch_table(client, doc_id, item, parsed, by_id, row_limit=None):
     columns = (item["block"]["table"].get("property") or {}).get("column_size") or 0
     cells = item["block"]["table"].get("cells") or []
@@ -295,13 +302,18 @@ def _patch_table(client, doc_id, item, parsed, by_id, row_limit=None):
             children = cell.get("children") or []
             text_children = [c for c in children
                              if by_id.get(c, {}).get("block_type") == TEXT]
+            media_children = [c for c in children if c not in text_children]
             # A cell may hold an image or a file next to its text; those lines
-            # have a block of their own and are not text to patch.
+            # have a block of their own and are not text to patch. Feishu also
+            # leaves an empty text block after such a block, which is padding
+            # rather than a line of the page, so it is not patched either.
             pieces = text.split("<br>")
             media = [piece for piece in pieces if _is_media_piece(piece)]
             text_pieces = [piece for piece in pieces if not _is_media_piece(piece)]
-            if (len(children) != len(text_children) + len(media)
-                    or len(text_children) != len(text_pieces)):
+            padding = text_children[len(text_pieces):]
+            if (len(media_children) != len(media)
+                    or len(text_children) < len(text_pieces)
+                    or any(_cell_text(by_id.get(c, {})).strip() for c in padding)):
                 raise PublishError(
                     "table cell %s has %d children but the page has %d text "
                     "lines and %d media; edit that cell in Feishu and re-run "

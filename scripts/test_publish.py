@@ -496,6 +496,34 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual([patched[0] for patched in client.patched],
                          ["t1", "t2"])
 
+    def test_empty_text_after_a_file_in_a_cell_is_padding(self):
+        item = {"block": {"table": {"property": {"column_size": 1},
+                                     "cells": ["c1"]}}}
+        by_id = {
+            "c1": {"block_type": 32, "children": ["file", "t1"]},
+            "file": {"block_type": 33},
+            "t1": {"block_type": 2, "text": {"elements": [
+                {"text_run": {"content": ""}}]}},
+        }
+        parsed = Block("table", rows=[[
+            "📎 [a.pdf](files/a.pdf)"]])
+        client = FakeClient(b"")
+        publish._patch_table(client, "doc", item, parsed, by_id)
+        self.assertEqual(client.patched, [])
+
+    def test_leftover_text_beside_a_file_is_refused(self):
+        item = {"block": {"table": {"property": {"column_size": 1},
+                                     "cells": ["c1"]}}}
+        by_id = {
+            "c1": {"block_type": 32, "children": ["file", "t1"]},
+            "file": {"block_type": 33},
+            "t1": {"block_type": 2, "text": {"elements": [
+                {"text_run": {"content": "leftover"}}]}},
+        }
+        parsed = Block("table", rows=[["📎 [a.pdf](files/a.pdf)"]])
+        with self.assertRaises(PublishError):
+            publish._patch_table(FakeClient(b""), "doc", item, parsed, by_id)
+
     def test_a_cell_with_a_missing_text_block_is_refused(self):
         item = {"block": {"table": {"property": {"column_size": 1},
                                      "cells": ["c1"]}}}
