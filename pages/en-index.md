@@ -1,7 +1,7 @@
 ---
 title: NEXFORM Documentation Center
-doc_id: ILXVdj9zyotVDtxEz9ScPpHbn5d
-wiki_node: XowGwADrZi6CVkkJ2G7cSLqvnxa
+doc_id: OHmSdT4rPoDWUSxLveicNbLgnph
+wiki_node: SYEswtKDSiIb1ukuI81cgki9nqd
 heading_shift: -1
 table_layout: 260,260,260; 260,260,260; 240,540,header
 image_layout: 780x234
@@ -19,12 +19,12 @@ The single entry point to NEXFORM ROBOTICS product documentation. It covers prod
 
 ## Browse by product line
 
-| ![image](assets/images/en-index/doxcnndzcKpXfIOva2PHME9jn2e.png)<br>**Robotic arm · LITEARM**<br>Lightweight seven-axis arm, 3–5 kg payload, ±0.1 mm repeatability.<br>[Browse the arm documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/MXxuwKVWUiAwjGkLefaciG5Nnug) | ![image](assets/images/en-index/doxcnqh9Tzvjjp1UdgwiyPmSMIe.png)<br>**Gripper · LiteGrip**<br>Adaptive two-finger parallel gripper, 85 mm effective stroke, Python / C++ / ROS 2.<br>[Browse the gripper documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/HMzTwWxZRimb5Dka1fScTgQYnYd) | ![image](assets/images/en-index/doxcnT8p9x3VbKWuzyr8qmQ1cee.png)<br>**Wheeled robot · W1**<br>Commercial embodied work robot, 430 mm narrow body, lift 1–1.65 m.<br>[Browse the wheeled robot documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/MaKZwMGnHirJ6Fke4J2cEMwbndf) |
+| ![image](assets/images/en-index/doxcnndzcKpXfIOva2PHME9jn2e.png)<br>**Robotic arm · LITEARM**<br>Lightweight seven-axis arm, 3–5 kg payload, ±0.1 mm repeatability.<br>[Browse the arm documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/GkvIwGmV2ioe9dk8DiZcKYQdnPc) | ![image](assets/images/en-index/doxcnqh9Tzvjjp1UdgwiyPmSMIe.png)<br>**Gripper · LiteGrip**<br>Adaptive two-finger parallel gripper, 85 mm effective stroke, Python / C++ / ROS 2.<br>[Browse the gripper documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/JtSTwoa45itK6mkxyNhcO6U5nHg) | ![image](assets/images/en-index/doxcnT8p9x3VbKWuzyr8qmQ1cee.png)<br>**Wheeled robot · W1**<br>Commercial embodied work robot, 430 mm narrow body, lift 1–1.65 m.<br>[Browse the wheeled robot documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/TbOpwCUBLibXHQkrlM6cMw4YnUj) |
 | --- | --- | --- |
 
 ## Quick start
 
-| **LITEARM SE**<br>Mount the arm → install the host software → connect and activate → move.<br>[Start the 30-minute path  →](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ) | **LiteGrip**<br>Mount the gripper → wire → install Studio → connect and calibrate → move.<br>[Start the 30-minute path  →](https://pcn44ymr6k43.feishu.cn/wiki/DnYewVet5iqPVikv1qqcdSUCntc) | **NEXFORM W1**<br>Product manual, key specifications and application scenarios.<br>[Open the W1 documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/AKQ4wXPe5iks80kTYlUcoxJcnvb) |
+| **LITEARM SE**<br>Mount the arm → install the host software → connect and activate → move.<br>[Start the 30-minute path  →](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch) | **LiteGrip**<br>Mount the gripper → wire → install Studio → connect and calibrate → move.<br>[Start the 30-minute path  →](https://pcn44ymr6k43.feishu.cn/wiki/CCaYwNqIDirNpskHUmAc6vilnue) | **NEXFORM W1**<br>Product manual, key specifications and application scenarios.<br>[Open the W1 documentation  →](https://pcn44ymr6k43.feishu.cn/wiki/EwerwZTyOi1ITYkC1yAc4EKznWd) |
 | --- | --- | --- |
 
 ## Development resources

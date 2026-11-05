@@ -1,7 +1,7 @@
 ---
 title: LiteGrip
-doc_id: N6tydsybao1A8kxPR4AcktY3nTb
-wiki_node: DnYewVet5iqPVikv1qqcdSUCntc
+doc_id: ROljdsnbOo6Ld1xdhDGcYD0pnVs
+wiki_node: CCaYwNqIDirNpskHUmAc6vilnue
 heading_shift: 0
 table_layout: 140,230,100,240,header; 199,378,238,header
 ---
@@ -94,4 +94,4 @@ See "Other languages and ecosystems" in the Software Development Manual (linked 
 - WeCom: the technical support group QR code ships with the product; ask sales for it as well.
 - When reporting a problem, include: product model and serial number, SDK version, Python version, operating system and kernel version, CAN interface configuration, and the full exception and stack trace.
 
-Related: [LITEARM SE documentation](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ) (using the arm with the gripper).
+Related: [LITEARM SE documentation](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch) (using the arm with the gripper).
