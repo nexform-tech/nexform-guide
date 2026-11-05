@@ -276,6 +276,48 @@ class SyncMediaTest(unittest.TestCase):
                 sync_media(client, "doc", MEDIA_BLOCKS, by_id, "page")
 
 
+class RenamedFileTest(unittest.TestCase):
+    """A link renamed on the page re-uploads under the new name."""
+
+    def run_sync(self, parsed_name, remote=b"local"):
+        client = FakeClient(remote)
+        by_id = {block["block_id"]: block for block in MEDIA_BLOCKS}
+        page_files = [Block("file", name=parsed_name,
+                            target="files/%s" % parsed_name)]
+        with mock.patch.object(publish, "_asset_path", return_value="assets/a.png"), \
+                mock.patch.object(publish, "_local_bytes", return_value=b"local"), \
+                mock.patch.object(publish.os.path, "isfile", return_value=True):
+            changed = sync_media(client, "doc", MEDIA_BLOCKS, by_id, "page",
+                                 page_files=page_files)
+        return changed, client
+
+    def test_the_same_bytes_under_a_new_name_are_uploaded_again(self):
+        changed, client = self.run_sync("renamed.pdf")
+        self.assertEqual(changed, 1)
+        self.assertEqual(client.uploads,
+                         [("renamed.pdf", "docx_file", "inner")])
+        self.assertEqual(client.patched,
+                         [("inner", {"replace_file": {"token": "new-token"}})])
+
+    def test_a_matching_name_and_bytes_upload_nothing(self):
+        changed, client = self.run_sync("a.pdf")
+        self.assertEqual((changed, client.uploads, client.patched), (0, [], []))
+
+    def test_the_page_name_is_the_one_checked_for_a_local_copy(self):
+        client = FakeClient(b"local")
+        by_id = {block["block_id"]: block for block in MEDIA_BLOCKS}
+        page_files = [Block("file", name="renamed.pdf",
+                            target="files/renamed.pdf")]
+        with mock.patch.object(publish, "_asset_path", return_value="assets/a.png"), \
+                mock.patch.object(publish.os.path, "isfile") as isfile:
+            isfile.side_effect = lambda path: path.endswith("renamed.pdf")
+            with mock.patch.object(publish, "_local_bytes", return_value=b"x"):
+                sync_media(client, "doc", MEDIA_BLOCKS, by_id, "page",
+                           page_files=page_files)
+        checked = [call.args[0] for call in isfile.call_args_list]
+        self.assertIn(os.path.join(publish.ROOT, "files/renamed.pdf"), checked)
+
+
 class MediaClient(FakeClient):
     """A client that records the two-step creation of media blocks."""
 

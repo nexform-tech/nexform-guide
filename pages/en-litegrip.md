@@ -64,8 +64,8 @@ The full procedure is in the Usage Tutorial, linked in the documentation table b
 | LiteGrip Studio operation manual | Installation, interface, automatic calibration, command-line options | V1.0.1 · 2026-11-03 | 📎 [LiteGrip-Studio-Operation-Manual.pdf](files/LiteGrip-Studio-Operation-Manual.pdf) |
 | Gripper assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [gripper-assembly.pdf](files/gripper-assembly.pdf) |
 | Holder assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [holder-assembly.pdf](files/holder-assembly.pdf) |
-| Gripper dimensions | Outline dimensions of the gripper assembly | V1.0 · 2026-11-02 | 📎 [gripper-dimensions.pdf](files/gripper-dimensions.pdf) |
-| Holder dimensions | Outline dimensions of the holder assembly | V1.0 · 2026-11-02 | 📎 [holder-dimensions.pdf](files/holder-dimensions.pdf) |
+| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-02 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
+| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-02 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
 
 These PDFs are generated from the source documents on each repository's `main` branch; the history is in that repository's commits.
 
