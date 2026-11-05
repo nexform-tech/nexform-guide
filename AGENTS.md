@@ -181,6 +181,26 @@ the PDFs in `files/`. Publishing is one way, from this repository to Feishu.
 - Do not hand-edit `.feishu/blocks/*.json`. It records the block IDs that in-place
   updates target; a wrong ID writes text into the wrong block.
 
+### Chinese and English pages
+
+Every page is published in both languages: `pages/<key>.md` is Chinese and
+`pages/en-<key>.md` is its English twin. The pair is one document with two
+renderings, so the two files change together.
+
+- A change to a Chinese page — new content, a deleted section, or reworded text —
+  updates the English page in the same commit. Leaving the twin behind publishes a
+  documentation center that says two different things.
+- Mirror the structure, not just the meaning: the same sections, rows, links and
+  `table_layout` / `image_layout` values, so the tables and images render the same
+  size in both languages.
+- Translate, do not transliterate: the English wording must carry the same facts,
+  and a change that renames an entry renames it in both files.
+- The reverse also holds: an English edit that has no Chinese counterpart to change
+  is a sign the pair drifted — check the Chinese page before committing.
+- The Chinese category pages (arm, gripper, wheeled robot) are not published from
+  this repository and have no Markdown file here. When one of them changes, update
+  its `pages/en-*.md` twin by hand in a pull request.
+
 ### PDFs
 
 `files/` holds copies of PDFs and installers owned elsewhere. Never edit a file
