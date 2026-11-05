@@ -3,6 +3,7 @@ title: Gripper Documentation
 doc_id: DK3zdfs3PoBPakx2RCBcDS8JnM0
 wiki_node: HMzTwWxZRimb5Dka1fScTgQYnYd
 heading_shift: -1
+table_layout: 300,480; 390,390; 240,540,header
 ---
 
 # Gripper Documentation

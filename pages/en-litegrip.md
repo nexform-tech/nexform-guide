@@ -3,6 +3,7 @@ title: LiteGrip
 doc_id: N6tydsybao1A8kxPR4AcktY3nTb
 wiki_node: DnYewVet5iqPVikv1qqcdSUCntc
 heading_shift: 0
+table_layout: 140,230,100,240,header; 199,378,238,header
 ---
 
 # LiteGrip
@@ -11,7 +12,7 @@ heading_shift: 0
 
 ### 1｜Mount the gripper (about 10 minutes)
 
-Fix the gripper → connect the 24 V power supply and the CAN bus (the motor end has a built-in 120 Ω resistor) → connect 24 V last.
+Fix the gripper → connect the 24 V power supply and the CAN bus (the 120 Ω terminator is built into the gripper, so no external one is needed) → connect 24 V last.
 
 Mount everything first, then wire it, then power it on.
 
@@ -57,9 +58,9 @@ The full procedure is in the Usage Tutorial, linked in the documentation table b
 
 | **Document** | **About** | **Version · Date** | **PDF** |
 | --- | --- | --- | --- |
-| Usage tutorial | Unpacking, gripper and holder mounting, electrical connection, software installation and first use | V1.0.2 · 2026-11-04 | 📎 [LiteGrip-Usage-Tutorial.pdf](files/LiteGrip-Usage-Tutorial.pdf) |
-| Product manual | Hardware, technical specifications, use and maintenance, FAQ | V1.2.0 · 2026-11-03 | 📎 [LiteGrip-Product-Manual.pdf](files/LiteGrip-Product-Manual.pdf) |
-| Software development manual | Python / C++ / ROS 2 SDKs, simulation, CAN protocol | V1.1.2 · 2026-11-03 | 📎 [LiteGrip-Software-Development-Manual.pdf](files/LiteGrip-Software-Development-Manual.pdf) |
+| Usage tutorial | Unpacking, gripper and holder mounting, electrical connection, software installation and first use | V1.0.3 · 2026-11-05 | 📎 [LiteGrip-Usage-Tutorial.pdf](files/LiteGrip-Usage-Tutorial.pdf) |
+| Product manual | Hardware, technical specifications, use and maintenance, FAQ | V1.3.0 · 2026-11-05 | 📎 [LiteGrip-Product-Manual.pdf](files/LiteGrip-Product-Manual.pdf) |
+| Software development manual | Python / C++ / ROS 2 SDKs, simulation, CAN protocol | V1.2.0 · 2026-11-05 | 📎 [LiteGrip-Software-Development-Manual.pdf](files/LiteGrip-Software-Development-Manual.pdf) |
 | LiteGrip Studio operation manual | Installation, interface, automatic calibration, command-line options | V1.0.1 · 2026-11-03 | 📎 [LiteGrip-Studio-Operation-Manual.pdf](files/LiteGrip-Studio-Operation-Manual.pdf) |
 | Gripper assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [gripper-assembly.pdf](files/gripper-assembly.pdf) |
 | Holder assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [holder-assembly.pdf](files/holder-assembly.pdf) |

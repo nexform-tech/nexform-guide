@@ -3,6 +3,7 @@ title: LiteGrip
 doc_id: OKQBdKSXIoWrIlxYmrzcWNVVnDf
 wiki_node: WvSiwg83vioGP5k5KfncDmWhnUf
 heading_shift: 0
+table_layout: 140,230,100,240,header; 199,378,238,header
 ---
 
 # LiteGrip
@@ -11,7 +12,7 @@ heading_shift: 0
 
 ### 1｜装夹爪（约 10 分钟）
 
-固定夹爪 → 接 24 V 电源与 CAN 总线（电机端自带 120 Ω 电阻）→ 最后接 24 V。
+固定夹爪 → 接 24 V 电源与 CAN 总线（夹爪内置 120 Ω 终端电阻，无需外接）→ 最后接 24 V。
 
 先装完，再接线，最后通电。
 
@@ -57,9 +58,9 @@ sudo ip link set can0 up
 
 | **文档** | **简介** | **版本 · 日期** | **PDF** |
 | --- | --- | --- | --- |
-| 使用教程 | 开箱清点、夹爪/夹持器安装、电气连接、软件安装与首次使用 | V1.0.2 · 2026-11-04 | 📎 [LiteGrip使用教程.pdf](files/LiteGrip使用教程.pdf) |
-| 产品手册 | 硬件组成、技术规格、使用与维护、常见问题 | V1.2.0 · 2026-11-03 | 📎 [LiteGrip产品手册.pdf](files/LiteGrip产品手册.pdf) |
-| 软件开发手册 | Python / C++ / ROS 2 SDK、仿真、CAN 协议 | V1.1.2 · 2026-11-03 | 📎 [LiteGrip软件开发手册.pdf](files/LiteGrip软件开发手册.pdf) |
+| 使用教程 | 开箱清点、夹爪/夹持器安装、电气连接、软件安装与首次使用 | V1.0.3 · 2026-11-05 | 📎 [LiteGrip使用教程.pdf](files/LiteGrip使用教程.pdf) |
+| 产品手册 | 硬件组成、技术规格、使用与维护、常见问题 | V1.3.0 · 2026-11-05 | 📎 [LiteGrip产品手册.pdf](files/LiteGrip产品手册.pdf) |
+| 软件开发手册 | Python / C++ / ROS 2 SDK、仿真、CAN 协议 | V1.2.0 · 2026-11-05 | 📎 [LiteGrip软件开发手册.pdf](files/LiteGrip软件开发手册.pdf) |
 | LiteGrip Studio 操作手册 | 安装、界面说明、自动标定、命令行选项 | V1.0.1 · 2026-11-03 | 📎 [LiteGrip Studio操作手册.pdf](<files/LiteGrip Studio操作手册.pdf>) |
 | 夹爪装配体图纸 | 二维装配图，含外形尺寸与 2-M3 安装孔 | V1.0 · 2026-10-22 | 📎 [LiteGrip夹爪装配体图纸.pdf](files/LiteGrip夹爪装配体图纸.pdf) |
 | 夹持器装配体图纸 | 二维装配图，含外形尺寸与 2-M3 安装孔 | V1.0 · 2026-10-22 | 📎 [LiteGrip夹持器装配体图纸.pdf](files/LiteGrip夹持器装配体图纸.pdf) |
