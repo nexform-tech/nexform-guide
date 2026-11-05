@@ -102,4 +102,6 @@ tab can tick `dry_run` to only report. It reads the credentials from the
 4. Run the export to write `.feishu/blocks/<key>.json`.
 5. Publish once and confirm every block matched.
 
-The tenant application cannot create the wiki node itself; that step is manual.
+With the application an editor of the space, `POST /wiki/v2/spaces/{id}/nodes`
+creates the node under `parent_node_token`; record the node and document tokens
+it returns.

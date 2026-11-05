@@ -30,10 +30,18 @@ is missed.
 | `assets/images/` | Images referenced by the pages |
 | `files/` | PDF and installer copies synced from the repositories that own them |
 | `files.yaml` | Local file name to source repository, path, or release asset |
-| `feishu_docs.yaml` | Page-to-document and wiki-node map |
+| `feishu_docs.yaml` | Page-to-document and wiki-node map, for both spaces |
 | `.feishu/blocks/` | Per-page block ID maps used for in-place updates |
 | `scripts/` | Export, source sync, and publish scripts |
 | `docs/` | Architecture and local setup notes |
+
+## The two spaces
+
+The documentation center exists twice: a Chinese knowledge space and an English
+one with the same tree, 首页 → three product hubs → one page per product. Both
+are in `feishu_docs.yaml`; the Chinese pages keep their bare keys and the English
+ones are prefixed `en-`. One publish run writes both spaces, and each English
+page links to the English PDFs in `files/`.
 
 ## Who can change a page
 
@@ -63,9 +71,11 @@ Two permissions decide this, and neither one is your Feishu account.
 - The application can only read and write documents where someone added it as an
   editable collaborator: open the document in Feishu, then ··· → 添加文档应用.
   Add the application to every new page, or the publish fails with `1770032`.
-- It cannot join a knowledge-space member list and cannot create or move wiki
-  nodes; pages are addressed by the `doc_id` in `feishu_docs.yaml`. Calls to the
-  wiki-space API fail with `131006` even on pages the application can edit.
+- Pages are addressed by the `doc_id` in `feishu_docs.yaml`. Once the application
+  is an editor of a space, `POST /wiki/v2/spaces/{id}/nodes` creates a node, but
+  listing the top level of that space still fails with `131006`; listing the
+  children of a node you already know works. Create new pages through their
+  parent node and record the token the call returns.
 - The application belongs to the tenant rather than a personal account, so it is
   not tied to its creator's Feishu login; but it has an owner in the developer
   console. Transfer the application before that person leaves the tenant, and
@@ -103,7 +113,8 @@ What it can and cannot do:
 | Text, headings, lists, quotes, code, dividers | Yes, patched in place |
 | A new top-level image or file (PDF, installer) | Yes, the block is created, uploaded, and bound |
 | Rows appended to an existing table | Yes, including images, bold text, and links in the new cells |
-| A new table, removed table rows, or a column count change | No, edit the table in Feishu and export |
+| A new table | Yes, the table and its cells are created, then each cell is filled |
+| Removed table rows or a column count change | No, edit the table in Feishu and export |
 | A media block inside a grid column or an existing table cell | No, add it in Feishu and export |
 | Renaming a file block or changing a heading level | No, do it in Feishu and export |
 
@@ -179,15 +190,16 @@ GITHUB_TOKEN=$(gh auth token) python3 scripts/sync_files.py [--dry-run] [--only 
 3. Export the current content to `pages/<key>.md`.
 4. Publish once and confirm the log says `verified`.
 
-The tenant application cannot create or move the wiki node; that step stays
-manual.
+Create the wiki node first: with the application an editor of the space,
+`POST /wiki/v2/spaces/{id}/nodes` creates it under `parent_node_token` and returns
+the node and document tokens to record in `feishu_docs.yaml`.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
 | `1770032 forBidden` | The application is not an editable collaborator on that document; add it in Feishu |
-| `131006` | A wiki-space API call; address the page by `doc_id` instead |
+| `131006` | The top-level listing of a space; address the page by `doc_id`, or list children with `parent_node_token` |
 | `missing local file` during publish | The file is not in `files/`; add it to `files.yaml` and run `sync_files.py` |
 | `table column count changed` or `row count dropped` | The in-place API cannot express it; edit the table in Feishu, export, then publish |
 | `renaming a file block` or `heading level changed` | Same: make the change in Feishu, export, then publish |
