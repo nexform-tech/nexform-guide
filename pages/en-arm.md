@@ -1,7 +1,7 @@
 ---
 title: Robotic Arm Documentation
-doc_id: XofDdNcmKo13OnxZfyQcTYJonrB
-wiki_node: MXxuwKVWUiAwjGkLefaciG5Nnug
+doc_id: HN8SdcYVyo9x4lxPR71cMfvrnpc
+wiki_node: GkvIwGmV2ioe9dk8DiZcKYQdnPc
 heading_shift: -1
 table_layout: 300,480; 390,390; 240,540,header
 image_layout: 780x234
@@ -17,11 +17,11 @@ This center collects the product manuals, quick starts, software development res
 
 > **Start with the 30-minute path**
 >
-> New to LITEARM SE? Mount the arm, install the host software, connect and activate, then move — four steps to the first run.  [Go to LITEARM SE  →](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ)
+> New to LITEARM SE? Mount the arm, install the host software, connect and activate, then move — four steps to the first run.  [Go to LITEARM SE  →](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch)
 
 ## Products
 
-| ![image](assets/images/en-arm/doxcnFj132RYR0cZuRT2dv4RdPh.png)<br>LITEARM SE | **LITEARM SE**<br>Seven-degree-of-freedom lightweight collaborative arm with a cross wrist, for research, education and embodied-intelligence development.<br>7 DoF  ·  650 mm reach (827 mm with a dexterous hand)  ·  3 kg payload, 5 kg maximum  ·  5.6 kg weight  ·  ±0.1 mm repeatability<br>[Enter the LITEARM SE documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ) |
+| ![image](assets/images/en-arm/doxcnFj132RYR0cZuRT2dv4RdPh.png)<br>LITEARM SE | **LITEARM SE**<br>Seven-degree-of-freedom lightweight collaborative arm with a cross wrist, for research, education and embodied-intelligence development.<br>7 DoF  ·  650 mm reach (827 mm with a dexterous hand)  ·  3 kg payload, 5 kg maximum  ·  5.6 kg weight  ·  ±0.1 mm repeatability<br>[Enter the LITEARM SE documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch) |
 | --- | --- |
 
 ## Highlights

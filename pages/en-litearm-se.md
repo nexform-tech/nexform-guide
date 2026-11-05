@@ -1,7 +1,7 @@
 ---
 title: LITEARM SE
-doc_id: HKt4dwlk9ohD97xJr3Vcx7dFnje
-wiki_node: WYqowLgxAiFCu4kS3WvcQ6UanOJ
+doc_id: PJYPdMEdtoYp7YxNDocc6HjrnIb
+wiki_node: MZHrwU2PmiV6nKkAlEvc61pinch
 heading_shift: 0
 table_layout: 330,490,header; 140,230,100,240,header; 199,378,238,header
 image_layout: 720x428; 720x428; 354x354
@@ -15,7 +15,7 @@ LITEARM SE is NEXFORM ROBOTICS' seven-degree-of-freedom lightweight collaborativ
 
 ### 1｜Mount the arm (about 20 minutes)
 
-[Chapters 2–5 of the Arm User Guide](https://pcn44ymr6k43.feishu.cn/wiki/WYqowLgxAiFCu4kS3WvcQ6UanOJ#doxcnLgCGTW56Mb7PB5dJ2444Oe)
+[Chapters 2–5 of the Arm User Guide](https://pcn44ymr6k43.feishu.cn/wiki/MZHrwU2PmiV6nKkAlEvc61pinch#doxcnyFidzJRdEArKrhp3yXob4b)
 
 For a desktop mount read chapters 2, 3 and 5; for a column mount read chapters 2, 4 and 5.
 

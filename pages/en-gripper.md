@@ -1,7 +1,7 @@
 ---
 title: Gripper Documentation
-doc_id: DK3zdfs3PoBPakx2RCBcDS8JnM0
-wiki_node: HMzTwWxZRimb5Dka1fScTgQYnYd
+doc_id: CZPKd5GnuocMPjx4Mt4cBf1VnAe
+wiki_node: JtSTwoa45itK6mkxyNhcO6U5nHg
 heading_shift: -1
 table_layout: 300,480; 390,390; 240,540,header
 image_layout: 780x308
@@ -17,11 +17,11 @@ LiteGrip is an adaptive two-finger gripper for research, education and lightweig
 
 > **Start with the 30-minute path**
 >
-> Mount the gripper, wire it and power it on, install LiteGrip Studio, connect to the real device and calibrate, then move it from Studio — that completes the first run.  [Go to the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/DnYewVet5iqPVikv1qqcdSUCntc)
+> Mount the gripper, wire it and power it on, install LiteGrip Studio, connect to the real device and calibrate, then move it from Studio — that completes the first run.  [Go to the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/CCaYwNqIDirNpskHUmAc6vilnue)
 
 ## Products
 
-| ![image](assets/images/en-gripper/doxcnYb7WYgFeds7SPWI4V2gCVd.png)<br>LiteGrip | **LiteGrip**<br>Adaptive two-finger parallel gripper with a direct-drive motor and adaptive mechanism, for grasping, transferring, loading and unloading, and algorithm validation.<br>85 mm effective stroke  ·  two-finger adaptive  ·  USB-CAN (CAN 1 Mbps)  ·  Python / C++ SDK  ·  ROS 1 / ROS 2<br>[Enter the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/DnYewVet5iqPVikv1qqcdSUCntc) |
+| ![image](assets/images/en-gripper/doxcnYb7WYgFeds7SPWI4V2gCVd.png)<br>LiteGrip | **LiteGrip**<br>Adaptive two-finger parallel gripper with a direct-drive motor and adaptive mechanism, for grasping, transferring, loading and unloading, and algorithm validation.<br>85 mm effective stroke  ·  two-finger adaptive  ·  USB-CAN (CAN 1 Mbps)  ·  Python / C++ SDK  ·  ROS 1 / ROS 2<br>[Enter the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/CCaYwNqIDirNpskHUmAc6vilnue) |
 | --- | --- |
 
 ## Highlights

@@ -31,35 +31,35 @@ pages:
   - key: en-index
     title: NEXFORM Documentation Center
     file: pages/en-index.md
-    doc_id: ILXVdj9zyotVDtxEz9ScPpHbn5d
-    wiki_node: XowGwADrZi6CVkkJ2G7cSLqvnxa
+    doc_id: OHmSdT4rPoDWUSxLveicNbLgnph
+    wiki_node: SYEswtKDSiIb1ukuI81cgki9nqd
   - key: en-arm
     title: Robotic Arm Documentation
     file: pages/en-arm.md
-    doc_id: XofDdNcmKo13OnxZfyQcTYJonrB
-    wiki_node: MXxuwKVWUiAwjGkLefaciG5Nnug
+    doc_id: HN8SdcYVyo9x4lxPR71cMfvrnpc
+    wiki_node: GkvIwGmV2ioe9dk8DiZcKYQdnPc
   - key: en-gripper
     title: Gripper Documentation
     file: pages/en-gripper.md
-    doc_id: DK3zdfs3PoBPakx2RCBcDS8JnM0
-    wiki_node: HMzTwWxZRimb5Dka1fScTgQYnYd
+    doc_id: CZPKd5GnuocMPjx4Mt4cBf1VnAe
+    wiki_node: JtSTwoa45itK6mkxyNhcO6U5nHg
   - key: en-wheeled
     title: Wheeled Robot Documentation
     file: pages/en-wheeled.md
-    doc_id: Xvhudnqn1oHfW1x9LzgcSCKengg
-    wiki_node: MaKZwMGnHirJ6Fke4J2cEMwbndf
+    doc_id: DjHzdKRO5oBHiVxsUzycvdQJnPg
+    wiki_node: TbOpwCUBLibXHQkrlM6cMw4YnUj
   - key: en-litearm-se
     title: LITEARM SE
     file: pages/en-litearm-se.md
-    doc_id: HKt4dwlk9ohD97xJr3Vcx7dFnje
-    wiki_node: WYqowLgxAiFCu4kS3WvcQ6UanOJ
+    doc_id: PJYPdMEdtoYp7YxNDocc6HjrnIb
+    wiki_node: MZHrwU2PmiV6nKkAlEvc61pinch
   - key: en-litegrip
     title: LiteGrip
     file: pages/en-litegrip.md
-    doc_id: N6tydsybao1A8kxPR4AcktY3nTb
-    wiki_node: DnYewVet5iqPVikv1qqcdSUCntc
+    doc_id: ROljdsnbOo6Ld1xdhDGcYD0pnVs
+    wiki_node: CCaYwNqIDirNpskHUmAc6vilnue
   - key: en-w1
     title: W1
     file: pages/en-w1.md
-    doc_id: UrRUdBKiaoaq8mxnqeYcuPvHnwb
-    wiki_node: AKQ4wXPe5iks80kTYlUcoxJcnvb
+    doc_id: B2g3dsQnio6gmnxHmkkcLWRNn5c
+    wiki_node: EwerwZTyOi1ITYkC1yAc4EKznWd

@@ -1,7 +1,7 @@
 ---
 title: Wheeled Robot Documentation
-doc_id: Xvhudnqn1oHfW1x9LzgcSCKengg
-wiki_node: MaKZwMGnHirJ6Fke4J2cEMwbndf
+doc_id: DjHzdKRO5oBHiVxsUzycvdQJnPg
+wiki_node: TbOpwCUBLibXHQkrlM6cMw4YnUj
 heading_shift: -1
 table_layout: 300,480; 260,260,260; 195,195,195,195; 240,540,header
 image_layout: 780x230
@@ -17,11 +17,11 @@ W1 targets commercial service scenarios such as hotels, property management, ret
 
 > **W1 documentation center**
 >
-> The product manual and key specifications are online now; the installation, development and maintenance chapters are being added.  [Go to the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/AKQ4wXPe5iks80kTYlUcoxJcnvb)
+> The product manual and key specifications are online now; the installation, development and maintenance chapters are being added.  [Go to the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/EwerwZTyOi1ITYkC1yAc4EKznWd)
 
 ## Products
 
-| ![image](assets/images/en-wheeled/doxcnaLN6oC7WK12qHZCpJFD9Bf.png)<br>NEXFORM W1 | **W1**<br>Wheeled dual-arm robot in NANO / AIR / PRO / ULTRA configurations, for commercial service and embodied work.<br>430 mm ultra-narrow body  ·  lift 1–1.65 m  ·  21 DoF  ·  7×24 h battery swap  ·  360° omnidirectional obstacle avoidance  ·  up to 2070 TFLOPS<br>[Enter the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/AKQ4wXPe5iks80kTYlUcoxJcnvb) |
+| ![image](assets/images/en-wheeled/doxcnaLN6oC7WK12qHZCpJFD9Bf.png)<br>NEXFORM W1 | **W1**<br>Wheeled dual-arm robot in NANO / AIR / PRO / ULTRA configurations, for commercial service and embodied work.<br>430 mm ultra-narrow body  ·  lift 1–1.65 m  ·  21 DoF  ·  7×24 h battery swap  ·  360° omnidirectional obstacle avoidance  ·  up to 2070 TFLOPS<br>[Enter the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/EwerwZTyOi1ITYkC1yAc4EKznWd) |
 | --- | --- |
 
 ## Highlights
