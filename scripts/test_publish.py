@@ -62,6 +62,23 @@ class DescribeTest(unittest.TestCase):
         self.assertEqual(entries[0]["kind"], "quote")
         self.assertEqual(entries[0]["text"], "第一行\n\n第二行")
 
+    def test_a_table_cell_holding_a_file_reads_as_its_link(self):
+        root = {"block_id": "root", "block_type": 1, "children": ["table"]}
+        table = {"block_id": "table", "block_type": 31, "parent_id": "root",
+                 "children": ["c1"],
+                 "table": {"property": {"column_size": 1, "row_size": 1},
+                           "cells": ["c1"]}}
+        cell = {"block_id": "c1", "block_type": 32, "parent_id": "table",
+                "children": ["view", "pad"]}
+        view = {"block_id": "view", "block_type": 33, "parent_id": "c1",
+                "children": ["file"], "view": {"view_type": 1}}
+        inner = {"block_id": "file", "block_type": 23, "parent_id": "view",
+                 "file": {"name": "手册.pdf", "token": "tok"}}
+        pad = text_block("pad", "", parent="c1")
+        entries, _ = describe([root, table, cell, view, inner, pad],
+                              "root", 0, "page")
+        self.assertEqual(entries[0]["rows"], [["📎 [手册.pdf](files/手册.pdf)"]])
+
     def test_heading_level_includes_the_shift(self):
         root = {"block_id": "root", "block_type": 1, "children": ["h"]}
         heading = {"block_id": "h", "block_type": 4, "parent_id": "root",
@@ -333,7 +350,7 @@ class CreateMediaTest(unittest.TestCase):
         self.assertEqual(client.uploads,
                          [("a.png", "docx_image", "block-new")])
         self.assertEqual(client.patched, [("block-new", {"replace_image": {
-            "token": "new-token", "align": 1, "width": 720, "height": 450}})])
+            "token": "new-token", "align": 2, "width": 720, "height": 450}})])
 
     def test_a_missing_local_copy_is_refused(self):
         client = MediaClient()
@@ -587,6 +604,71 @@ class TablePropertyTest(unittest.TestCase):
         existing = [{"kind": "table", "block_id": "t",
                      "block": live_table([240, 540])}]
         self.assertEqual(publish._table_property_leftover(page, existing), [])
+
+
+def styled_text(block_id, content, parent, align):
+    block = text_block(block_id, content, parent)
+    block["text"]["style"] = {"align": align, "folded": False}
+    return block
+
+
+def cell_text_block(align):
+    return [
+        {"block_id": "t", "block_type": 31, "table": {"cells": ["c1", "c2"]}},
+        {"block_id": "c1", "block_type": 32, "children": ["cell-a"]},
+        {"block_id": "c2", "block_type": 32, "children": ["cell-b"]},
+        styled_text("cell-a", "a", "c1", align),
+        styled_text("cell-b", "b", "c2", align),
+    ]
+
+
+class CenterContentTest(unittest.TestCase):
+    def test_cell_text_and_images_are_centered(self):
+        client = PropertyClient()
+        blocks = cell_text_block(1) + [
+            text_block("body", "text", "root"),
+            {"block_id": "img", "block_type": 27,
+             "image": {"token": "t1", "align": 1}},
+        ]
+        self.assertEqual(publish.center_content(client, "doc", blocks), 3)
+        self.assertEqual(client.patches, [
+            ("cell-a", {"update_text_style": {"style": {"align": 2},
+                                              "fields": [1]}}),
+            ("cell-b", {"update_text_style": {"style": {"align": 2},
+                                              "fields": [1]}}),
+            ("img", {"replace_image": {"token": "t1", "align": 2}}),
+        ])
+
+    def test_body_text_keeps_its_left_alignment(self):
+        client = PropertyClient()
+        blocks = [text_block("body", "text", "root")]
+        self.assertEqual(publish.center_content(client, "doc", blocks), 0)
+        self.assertEqual(client.patches, [])
+
+    def test_centered_blocks_are_left_alone(self):
+        client = PropertyClient()
+        blocks = cell_text_block(2) + [
+            {"block_id": "img", "block_type": 27,
+             "image": {"token": "t1", "align": 2}},
+        ]
+        self.assertEqual(publish.center_content(client, "doc", blocks), 0)
+        self.assertEqual(client.patches, [])
+
+    def test_dry_run_counts_without_writing(self):
+        client = PropertyClient()
+        blocks = cell_text_block(1) + [
+            {"block_id": "img", "block_type": 27,
+             "image": {"token": "t1", "align": 1}},
+        ]
+        self.assertEqual(publish.center_content(client, "doc", blocks,
+                                                dry_run=True), 3)
+        self.assertEqual(client.patches, [])
+
+    def test_an_image_without_a_token_is_skipped(self):
+        client = PropertyClient()
+        blocks = [{"block_id": "img", "block_type": 27, "image": {"align": 1}}]
+        self.assertEqual(publish.center_content(client, "doc", blocks), 0)
+        self.assertEqual(client.patches, [])
 
 
 if __name__ == "__main__":
