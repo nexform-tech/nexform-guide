@@ -9,7 +9,7 @@ image_layout: 780x230
 
 # Wheeled Robot Documentation
 
-![image](assets/images/en-wheeled/doxcnVaMrGFh3IM9fPGJE5pX98c.jpg)
+![image](assets/images/en-wheeled/doxcn48TkpgvBN8JXJNLCbaItIc.jpg)
 
 **W1 series  ·  commercial embodied work robot**
 
@@ -21,7 +21,7 @@ W1 targets commercial service scenarios such as hotels, property management, ret
 
 ## Products
 
-| ![image](assets/images/en-wheeled/doxcnaLN6oC7WK12qHZCpJFD9Bf.png)<br>NEXFORM W1 | **W1**<br>Wheeled dual-arm robot in NANO / AIR / PRO / ULTRA configurations, for commercial service and embodied work.<br>430 mm ultra-narrow body  ·  lift 1–1.65 m  ·  21 DoF  ·  7×24 h battery swap  ·  360° omnidirectional obstacle avoidance  ·  up to 2070 TFLOPS<br>[Enter the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/EwerwZTyOi1ITYkC1yAc4EKznWd) |
+| ![image](assets/images/en-wheeled/doxcn2rR0t1bbUAZoIc9BijNG5z.png)<br>NEXFORM W1 | **W1**<br>Wheeled dual-arm robot in NANO / AIR / PRO / ULTRA configurations, for commercial service and embodied work.<br>430 mm ultra-narrow body  ·  lift 1–1.65 m  ·  21 DoF  ·  7×24 h battery swap  ·  360° omnidirectional obstacle avoidance  ·  up to 2070 TFLOPS<br>[Enter the W1 documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/EwerwZTyOi1ITYkC1yAc4EKznWd) |
 | --- | --- |
 
 ## Highlights
@@ -32,7 +32,7 @@ W1 targets commercial service scenarios such as hotels, property management, ret
 
 ## Applications
 
-| ![image](assets/images/en-wheeled/doxcnJJQBq0GFWYUC4VpnMKwoMh.png)<br>**Hotel service**<br>Room delivery, front-desk reception, item delivery | ![image](assets/images/en-wheeled/doxcncLodYf2Fy19GOQLvfE6Fyf.png)<br>**Logistics sorting**<br>Two-arm picking with vision-based recognition | ![image](assets/images/en-wheeled/doxcnxUoxY0NmaHcqnLxDNLixqd.png)<br>**Retail handling**<br>Shelf replenishment, display and heavy item handling | ![image](assets/images/en-wheeled/doxcnOgxQvvhoYPrBMzKw3cU90f.png)<br>**Hospital guidance**<br>Outpatient guidance, medicine delivery and disinfection |
+| ![image](assets/images/en-wheeled/doxcn6H3gtarmntqOhTPgMOocUe.png)<br>**Hotel service**<br>Room delivery, front-desk reception, item delivery | ![image](assets/images/en-wheeled/doxcnV0efEQdyLP83fsjI3CyqWI.png)<br>**Logistics sorting**<br>Two-arm picking with vision-based recognition | ![image](assets/images/en-wheeled/doxcnDO77YS8DSHZJwfRzyr0lOf.png)<br>**Retail handling**<br>Shelf replenishment, display and heavy item handling | ![image](assets/images/en-wheeled/doxcnWV9EP7rVHESUuOHUYTh4Pc.png)<br>**Hospital guidance**<br>Outpatient guidance, medicine delivery and disinfection |
 | --- | --- | --- | --- |
 
 ## Software and development

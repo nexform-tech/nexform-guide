@@ -9,7 +9,7 @@ image_layout: 780x308
 
 # Gripper Documentation
 
-![image](assets/images/en-gripper/doxcnkZTlPwYzy4TxnIQlu9akGh.jpg)
+![image](assets/images/en-gripper/doxcncuwwABWmo87uM1iOGR8fPc.jpg)
 
 **LiteGrip series  ·  adaptive two-finger parallel gripper**
 
@@ -21,7 +21,7 @@ LiteGrip is an adaptive two-finger gripper for research, education and lightweig
 
 ## Products
 
-| ![image](assets/images/en-gripper/doxcnYb7WYgFeds7SPWI4V2gCVd.png)<br>LiteGrip | **LiteGrip**<br>Adaptive two-finger parallel gripper with a direct-drive motor and adaptive mechanism, for grasping, transferring, loading and unloading, and algorithm validation.<br>85 mm effective stroke  ·  two-finger adaptive  ·  USB-CAN (CAN 1 Mbps)  ·  Python / C++ SDK  ·  ROS 1 / ROS 2<br>[Enter the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/CCaYwNqIDirNpskHUmAc6vilnue) |
+| ![image](assets/images/en-gripper/doxcnuiuSTP31keIesh5I1cmkGc.png)<br>LiteGrip | **LiteGrip**<br>Adaptive two-finger parallel gripper with a direct-drive motor and adaptive mechanism, for grasping, transferring, loading and unloading, and algorithm validation.<br>85 mm effective stroke  ·  two-finger adaptive  ·  USB-CAN (CAN 1 Mbps)  ·  Python / C++ SDK  ·  ROS 1 / ROS 2<br>[Enter the LiteGrip documentation center  →](https://pcn44ymr6k43.feishu.cn/wiki/CCaYwNqIDirNpskHUmAc6vilnue) |
 | --- | --- |
 
 ## Highlights
