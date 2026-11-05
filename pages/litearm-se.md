@@ -4,6 +4,7 @@ doc_id: G3IjdtJ7doL1s0x9KbKcnZPxnrf
 wiki_node: RsJPwDE1Ui0aEQkGjIgcyqbwn4D
 heading_shift: 0
 table_layout: 330,490,header; 140,230,100,240,header; 199,378,238,header
+image_layout: 720x428; 720x428; 354x354
 ---
 
 # LITEARM SE
@@ -65,6 +66,7 @@ USB 连接 → 顶栏“已连接” → 设置 → 授权激活 → 填表提�
 | 机械臂安装夹持器后尺寸 | 机械臂安装 LiteGrip 夹持器后的外形尺寸 | V1.0 · 2026-11-02 | 📎 [机械臂安装夹持器后尺寸.PDF](files/机械臂安装夹持器后尺寸.PDF) |
 | O6 灵巧手尺寸 | O6 灵巧手外形尺寸与 4-M3 安装孔 | V1.0 · 2026-11-03 | 📎 [O6灵巧手尺寸.PDF](files/O6灵巧手尺寸.PDF) |
 | 灵心巧手尺寸 | 灵心巧手装在机械臂上的外形尺寸 | V1.0 · 2026-11-02 | 📎 [灵心巧手尺寸.pdf](files/灵心巧手尺寸.pdf) |
+| 机械臂step模型 | 机械臂整机 STEP 三维模型 | V1.0 · 2026-11-04 | 📎 [机械臂step模型.STEP](files/机械臂step模型.STEP) |
 
 ## 💻 软件与开发资源
 
