@@ -4,6 +4,7 @@ doc_id: XofDdNcmKo13OnxZfyQcTYJonrB
 wiki_node: MXxuwKVWUiAwjGkLefaciG5Nnug
 heading_shift: -1
 table_layout: 300,480; 390,390; 240,540,header
+image_layout: 780x234
 ---
 
 # Robotic Arm Documentation
