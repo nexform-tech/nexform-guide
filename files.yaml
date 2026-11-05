@@ -100,7 +100,7 @@ files:
     path: LITEARM-SE末端连接件图纸.pdf
   LITEARM-SE-dh-parameters.pdf:
     repo: nexform-tech/litearm-docs
-    path: LITEARM-SE DH参数.pdf
+    path: LITEARM-SE-dh-parameters.pdf
   arm-base-plate-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/base-plate-dimensions.pdf
