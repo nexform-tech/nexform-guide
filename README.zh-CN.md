@@ -46,6 +46,35 @@ NEXFORM 文档中心的唯一事实源，写给每一个要修改这些飞书页
 2. **发布凭据。** 发布任务以文档中心的飞书自建应用身份登录，而不是某个人的账号。它用应用
    凭据换取 tenant access token；飞书不会知道是哪个个人或工作流发起的调用。
 
+### 换人、换机器
+
+另一个人或在另一台电脑上贡献，只需要仓库，不需要飞书的任何东西：
+
+1. 拿到 `nexform-guide` 的写权限。
+2. clone 仓库并用 `gh auth login` 登录，或配置 SSH key（origin 用的是 SSH 地址）。
+3. 开 pull request。CI 会以应用身份发布，那台机器不需要飞书凭据，也不需要 OAuth。
+
+只有在本机运行 `export.py`、`publish.py`、`sync_files.py` 或直接调 API 时才需要凭据：
+
+- `~/.config/feishu.env`：应用 ID 与 secret。通过安全渠道复制，只对该用户可读，绝不提交。
+- `~/.config/feishu_user.json`：用户 access token，用于应用身份做不了的操作——创建或删除
+  wiki 节点、读取应用看不到的文档的 drive 元数据。2 小时过期，refresh token 30 天。OAuth
+  授权的是点链接的人，所以每个人必须自己授权一份，不要共享这个文件。
+- OAuth 辅助脚本不在本仓库，换机器要自己重建。用到的 scope 是 `docx:document`、
+  `drive:drive`、`wiki:wiki`，删除节点还要 `wiki:node:create`。
+- Python 3 与 `pyyaml`。
+
+飞书侧，应用只能写它被加成可编辑协作者的文档。把文档链接权限设为「组织内可编辑」
+（`tenant_editable`）即可。用 API 把应用加为协作者（`member_type: appid`）不被支持，会返回
+`1063001`，只能在飞书界面里添加。
+
+页面标题下的署名是 wiki 节点的创建者，不是最后编辑人。以应用身份发布不会改变它，新人通过
+CI 发布也不会出现在署名里；只有用他/她自己的 user token 重建该节点才会变，而 URL 会随之
+改变。
+
+应用 secret 是租户级凭据。优先走仓库 + CI；确实有人需要本机直连，给他单独建一个应用，而不是
+复制现有 secret。
+
 ### 飞书应用
 
 - 这是 NEXFORM 飞书租户下的自建应用，凭据存放在仓库 secrets `FEISHU_APP_ID` 与
