@@ -8,8 +8,9 @@
 # A file that two pages reference appears once here. When a source document is
 # renamed, update the page Markdown and this manifest in the same commit.
 #
-# NEXFORM_W1产品说明书.pdf and W1-Product-Manual.pdf are absent on purpose: no
-# repository owns the W1 manual yet, so the copies in files/ are the only ones
+# NEXFORM_W1产品说明书.pdf, W1-Product-Manual.pdf, 机械臂step模型.STEP and
+# LITEARM-SE-step-model.STEP are absent on purpose: no repository owns the W1
+# manual or the arm STEP model yet, so the copies in files/ are the only ones
 # and this repository is their source.
 #
 # The English editions carry English file names for the links in the English
