@@ -4,6 +4,7 @@ doc_id: Xvhudnqn1oHfW1x9LzgcSCKengg
 wiki_node: MaKZwMGnHirJ6Fke4J2cEMwbndf
 heading_shift: -1
 table_layout: 300,480; 260,260,260; 195,195,195,195; 240,540,header
+image_layout: 780x230
 ---
 
 # Wheeled Robot Documentation
