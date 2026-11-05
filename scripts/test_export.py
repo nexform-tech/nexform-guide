@@ -10,6 +10,7 @@ from export import (  # noqa: E402
     front_matter,
     heading_shift,
     image_extension,
+    image_layout,
     table_layout,
 )
 
@@ -52,6 +53,14 @@ class FrontMatterTest(unittest.TestCase):
             "table_layout: 260,260,260; 240,540,header\n---",
         )
 
+    def test_image_layout_is_written_when_given(self):
+        page = {"title": "x", "doc_id": "y"}
+        self.assertEqual(
+            front_matter(page, 0, "", "780x234"),
+            "---\ntitle: x\ndoc_id: y\nheading_shift: 0\n"
+            "image_layout: 780x234\n---",
+        )
+
 
 def table(widths, header=False):
     prop = {"column_width": widths}
@@ -73,6 +82,23 @@ class TableLayoutTest(unittest.TestCase):
     def test_a_table_without_widths_disables_the_line(self):
         blocks = [table([260, 260, 260]), {"block_type": 31, "table": {}}]
         self.assertEqual(table_layout(blocks), "")
+
+
+def image(width, height):
+    return {"block_type": 27, "image": {"width": width, "height": height}}
+
+
+class ImageLayoutTest(unittest.TestCase):
+    def test_orders_specs_by_document_position(self):
+        blocks = [{"block_type": 2}, image(780, 234), image(354, 354)]
+        self.assertEqual(image_layout(blocks), "780x234; 354x354")
+
+    def test_no_images_leaves_the_front_matter_alone(self):
+        self.assertEqual(image_layout([{"block_type": 2}]), "")
+
+    def test_an_image_without_a_size_disables_the_line(self):
+        blocks = [image(780, 234), {"block_type": 27, "image": {}}]
+        self.assertEqual(image_layout(blocks), "")
 
 
 class HeadingShiftTest(unittest.TestCase):

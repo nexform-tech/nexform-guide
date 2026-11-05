@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from markdown_render import (  # noqa: E402
     HEADING_LEVELS,
+    IMAGE,
     TABLE,
     Renderer,
     heading_title,
@@ -95,7 +96,26 @@ def table_layout(blocks):
     return "; ".join(specs)
 
 
-def front_matter(page, shift=0, layout=""):
+def image_layout(blocks):
+    """Front matter value recording every image block's display size.
+
+    One `WIDTHxHEIGHT` spec per image, separated by `;`. The publisher uses it
+    to give a translated page the same image sizes as its original, which the
+    translated image would otherwise lose.
+    """
+    specs = []
+    for block in blocks:
+        if block["block_type"] != IMAGE:
+            continue
+        image = block.get("image") or {}
+        width, height = image.get("width"), image.get("height")
+        if not width or not height:
+            return ""
+        specs.append("%dx%d" % (width, height))
+    return "; ".join(specs)
+
+
+def front_matter(page, shift=0, layout="", images=""):
     lines = [
         "---",
         "title: %s" % page["title"],
@@ -106,6 +126,8 @@ def front_matter(page, shift=0, layout=""):
     lines.append("heading_shift: %d" % shift)
     if layout:
         lines.append("table_layout: %s" % layout)
+    if images:
+        lines.append("image_layout: %s" % images)
     lines.append("---")
     return "\n".join(lines)
 
@@ -140,7 +162,7 @@ def export_page(client, page):
     renderer = Renderer(blocks, download_image, file_link, heading_shift=shift)
     body = renderer.render(root["block_id"])
     markdown = "%s\n\n%s\n\n%s\n" % (
-        front_matter(page, shift, table_layout(blocks)),
+        front_matter(page, shift, table_layout(blocks), image_layout(blocks)),
         heading_title(page["title"]),
         body,
     )
