@@ -2,9 +2,11 @@
 """Copy the PDFs and installers in `files/` from the repositories that own them.
 
 `files.yaml` maps each local file to a source repository and path, or to a
-release asset. The script downloads the bytes, writes only what changed, and
-leaves everything else alone, so a scheduled run produces no commit until a
-source file changes.
+release asset. The release can be a tag (`v1.2.3`) or `latest`, and the asset
+can be a shell-style pattern (`app-*-amd64.deb`), which lets a local name
+without a version track every release. The script downloads the bytes, writes
+only what changed, and leaves everything else alone, so a scheduled run
+produces no commit until a source file changes.
 
 Usage:
     python3 scripts/sync_files.py [--dry-run] [--only NAME]
@@ -13,8 +15,10 @@ Set GITHUB_TOKEN to raise the API rate limit; the sources are public.
 """
 
 import argparse
+import fnmatch
 import hashlib
 import http.client
+import json
 import os
 import sys
 import time
@@ -72,6 +76,23 @@ def _fetch(url, accept, token, attempts=3):
     raise last
 
 
+def pick_asset(name, spec, assets):
+    """The one asset a manifest entry names, by exact name or pattern."""
+    wanted = spec["asset"]
+    exact = [item for item in assets if item.get("name") == wanted]
+    if exact:
+        return exact[0]
+    matches = [item for item in assets if fnmatch.fnmatchcase(item.get("name", ""), wanted)]
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise ValueError("%s: release %s has no asset %s"
+                         % (name, spec["release"], wanted))
+    raise ValueError("%s: release %s asset pattern %s matches %d assets: %s"
+                     % (name, spec["release"], wanted, len(matches),
+                        ", ".join(item["name"] for item in matches)))
+
+
 def fetch(name, spec, token):
     """Return the bytes a manifest entry points at."""
     repo = spec["repo"]
@@ -79,15 +100,13 @@ def fetch(name, spec, token):
         path = urllib.parse.quote(spec["path"])
         return _fetch("%s/repos/%s/contents/%s?ref=main" % (API, repo, path),
                       "application/vnd.github.raw", token)
-    release = urllib.parse.quote(spec["release"])
-    metadata = _fetch("%s/repos/%s/releases/tags/%s" % (API, repo, release),
-                      "application/vnd.github+json", token)
-    import json
-    assets = json.loads(metadata).get("assets", [])
-    asset = next((item for item in assets if item.get("name") == spec["asset"]), None)
-    if asset is None:
-        raise ValueError("%s: release %s has no asset %s"
-                         % (name, spec["release"], spec["asset"]))
+    if spec["release"] == "latest":
+        url = "%s/repos/%s/releases/latest" % (API, repo)
+    else:
+        url = "%s/repos/%s/releases/tags/%s" % (
+            API, repo, urllib.parse.quote(spec["release"]))
+    metadata = _fetch(url, "application/vnd.github+json", token)
+    asset = pick_asset(name, spec, json.loads(metadata).get("assets", []))
     return _fetch(asset["url"], "application/octet-stream", token)
 
 
