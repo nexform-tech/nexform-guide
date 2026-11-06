@@ -67,6 +67,7 @@ Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verif
 | O6 dexterous hand dimensions | Outline dimensions and 4-M3 mounting holes of the O6 hand | V1.0 · 2026-11-03 | 📎 [o6-hand-dimensions.pdf](files/o6-hand-dimensions.pdf) |
 | Lingxin dexterous hand dimensions | Outline dimensions of the Lingxin hand as mounted on the arm | V1.0 · 2026-11-02 | 📎 [lingxin-hand-dimensions.pdf](files/lingxin-hand-dimensions.pdf) |
 | Arm STEP model | Whole-arm STEP 3D model | V1.0 · 2026-11-04 | 📎 [LITEARM-SE-step-model.STEP](files/LITEARM-SE-step-model.STEP) |
+| Camera bracket guide | Mounting the camera bracket on the gripper or holder, and on the column | V1.0.0 · 2026-11-06 | 📎 [camera-bracket-guide.pdf](files/camera-bracket-guide.pdf) |
 
 These PDFs are generated from the source documents on each repository's `main` branch; the history is in that repository's commits.
 
