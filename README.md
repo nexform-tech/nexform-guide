@@ -187,6 +187,10 @@ To add a new PDF:
 3. Add the line `📎 [<name>](files/<name>)` to the page, in a paragraph or a new
    table row, and open the pull request. The publisher creates the file block.
 
+The version column of a document table reads `V<version> · <YYYY-MM-DD>`. Take
+the version from the document itself; when it carries none, write `V1.0.0`. Date
+it the day it was uploaded, meaning the date its owning repository merged it.
+
 A page that references a file missing from `files/` fails the publish by design.
 Sync it instead of weakening the check.
 
