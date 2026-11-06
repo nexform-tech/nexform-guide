@@ -135,7 +135,7 @@ CI 发布也不会出现在署名里；只有用他/她自己的 user token 重�
 | LITEARM SE 手册、图纸与尺寸图 | `litearm-docs` |
 | LiteGrip 手册、图纸与尺寸图 | `litegrip-docs` |
 | LiteARM Studio 安装包 | `litearm-studio` 的 release 资产 |
-| NEXFORM W1 产品说明书 | 暂无；本仓库持有唯一副本 |
+| NEXFORM W1 产品说明书（中英两版） | `w1-docs` |
 
 新增一份 PDF 的流程：
 

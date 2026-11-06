@@ -212,7 +212,7 @@ here. Change it at the source and let the sync copy it again:
 | LITEARM SE manuals, drawings, and dimension sheets | `litearm-docs` |
 | LiteGrip manuals, drawings, and dimension sheets | `litegrip-docs` |
 | LiteARM Studio installers | `litearm-studio` release assets |
-| NEXFORM W1 product manual | none yet — this repository holds the only copy |
+| NEXFORM W1 product manuals (both languages) | `w1-docs` |
 
 `files.yaml` is the source of that mapping; `scripts/sync_files.py` copies the
 changed bytes and the nightly workflow commits them. A file a page references

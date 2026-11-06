@@ -13,7 +13,7 @@ page changes.
 | --- | --- | --- |
 | CI | every pull request and every push to `main` | lints Markdown and runs the offline script tests |
 | Publish | a push to `main` touching `pages/`, `assets/`, `files/`, `feishu_docs.yaml`, or the workflow itself; manual run with an optional dry run | writes the Markdown into the Feishu documents in place, then reads them back |
-| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs and installers from the repositories that own them into `files/`, commits the copies, and starts `Publish` when something changed |
+| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs, models and installers from the repositories that own them into `files/`, commits the copies, and starts `Publish` when something changed |
 | Release | every push to `main` | semantic-release tags a release from the commit message |
 
 A PDF reaches Feishu within minutes of its owning repository merging it: that
@@ -162,7 +162,7 @@ What it can and cannot do:
 Run the export to bring a hand-made Feishu change back into `pages/`; see
 [Local setup](docs/setup.md). Do not hand-edit `.feishu/blocks/*.json`.
 
-## PDFs and installers
+## PDFs, models and installers
 
 `files/` holds copies. Never edit a copy here; change the file where it is owned,
 and the sync copies it again:
@@ -173,7 +173,7 @@ and the sync copies it again:
 | LITEARM SE manuals, drawings, and dimension sheets | `litearm-docs` |
 | LiteGrip manuals, drawings, and dimension sheets | `litegrip-docs` |
 | LiteARM Studio installers | `litearm-studio` release assets |
-| NEXFORM W1 product manual | none yet, this repository holds the only copy |
+| NEXFORM W1 product manuals (both languages) | `w1-docs` |
 
 To add a new PDF:
 
