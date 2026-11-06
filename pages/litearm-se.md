@@ -25,8 +25,8 @@ LITEARM SE 是 NEXFORM ROBOTICS 的 7 自由度轻量级协作机械臂：本体
 
 | 平台 | 下载 |
 | --- | --- |
-| Windows 64 位 | 📎 [litearm-studio-0.24.0-windows-amd64.exe](files/litearm-studio-0.24.0-windows-amd64.exe) |
-| Ubuntu 22.04+ / Debian 12+ | 📎 [litearm-studio_0.24.0_amd64.deb](files/litearm-studio_0.24.0_amd64.deb) |
+| Windows 64 位 | 📎 [litearm-studio-windows-amd64.exe](files/litearm-studio-windows-amd64.exe) |
+| Ubuntu 22.04+ / Debian 12+ | 📎 [litearm-studio_amd64.deb](files/litearm-studio_amd64.deb) |
 
 发布版已内置 Python、SDK 与界面，**无需安装 Python，也无需克隆源码**。 Windows 首次运行若提示“已保护你的电脑”：更多信息 → 仍要运行。
 

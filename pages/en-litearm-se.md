@@ -25,8 +25,8 @@ For a desktop mount read chapters 2, 3 and 5; for a column mount read chapters 2
 
 | Platform | Download |
 | --- | --- |
-| Windows 64-bit | 📎 [litearm-studio-0.24.0-windows-amd64.exe](files/litearm-studio-0.24.0-windows-amd64.exe) |
-| Ubuntu 22.04+ / Debian 12+ | 📎 [litearm-studio_0.24.0_amd64.deb](files/litearm-studio_0.24.0_amd64.deb) |
+| Windows 64-bit | 📎 [litearm-studio-windows-amd64.exe](files/litearm-studio-windows-amd64.exe) |
+| Ubuntu 22.04+ / Debian 12+ | 📎 [litearm-studio_amd64.deb](files/litearm-studio_amd64.deb) |
 
 The release bundles Python, the SDK and the interface, so **you do not need to install Python or clone the source**. If Windows shows "Windows protected your PC" on first run: More info → Run anyway.
 
