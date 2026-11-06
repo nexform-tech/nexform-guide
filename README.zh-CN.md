@@ -141,7 +141,9 @@ CI 发布也不会出现在署名里；只有用他/她自己的 user token 重�
 
 1. 在拥有它的仓库里合并该 PDF。
 2. 在 `files.yaml` 里加一条（本地文件名 → `repo` 与 `path`，或 release 资产），本地运行
-   `python3 scripts/sync_files.py`，或等下一次同步。
+   `python3 scripts/sync_files.py`，或等下一次同步。release 源可以写 `release: latest`，
+   资产名用通配符（如 `app-*-amd64.deb`）；本地文件名不带版本号时，每发一版都会自动跟进，
+   页面不用改。
 3. 在页面里加一行 `📎 [<文件名>](files/<文件名>)`（放在正文或表格新行里），开 pull request。
    发布器会自动创建文件块。
 

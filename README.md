@@ -180,7 +180,9 @@ To add a new PDF:
 1. Merge the PDF in its owning repository.
 2. Add an entry to `files.yaml` (local name → `repo` and `path`, or a release
    asset) and run `python3 scripts/sync_files.py` locally, or wait for the next
-   sync run.
+   sync run. A release source may say `release: latest` and name its asset as a
+   pattern (`app-*-amd64.deb`); a local name without a version then follows
+   every release without a page edit.
 3. Add the line `📎 [<name>](files/<name>)` to the page, in a paragraph or a new
    table row, and open the pull request. The publisher creates the file block.
 
