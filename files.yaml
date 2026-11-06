@@ -58,6 +58,9 @@ files:
   灵心巧手尺寸.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/lingxin-hand-dimensions.pdf
+  相机支架安装使用方式.pdf:
+    repo: nexform-tech/litearm-docs
+    path: 相机支架安装使用方式.pdf
   NEXFORM_W1产品说明书.pdf:
     repo: nexform-tech/w1-docs
     path: NEXFORM_W1产品说明书.pdf
