@@ -8,10 +8,7 @@
 # A file that two pages reference appears once here. When a source document is
 # renamed, update the page Markdown and this manifest in the same commit.
 #
-# NEXFORM_W1产品说明书.pdf, W1-Product-Manual.pdf, 机械臂step模型.STEP and
-# LITEARM-SE-step-model.STEP are absent on purpose: no repository owns the W1
-# manual or the arm STEP model yet, so the copies in files/ are the only ones
-# and this repository is their source.
+# Every entry points at an owning repository; this repository holds copies only.
 #
 # The English editions carry English file names for the links in the English
 # pages; several point at the same source path as a Chinese copy.
@@ -31,6 +28,9 @@ files:
   LITEARM-SE DH参数.pdf:
     repo: nexform-tech/litearm-docs
     path: LITEARM-SE DH参数.pdf
+  机械臂step模型.STEP:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-step-model.STEP
   机械臂专用安装底板尺寸.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/base-plate-dimensions.pdf
@@ -58,6 +58,9 @@ files:
   灵心巧手尺寸.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/lingxin-hand-dimensions.pdf
+  NEXFORM_W1产品说明书.pdf:
+    repo: nexform-tech/w1-docs
+    path: NEXFORM_W1产品说明书.pdf
   LiteGrip使用教程.pdf:
     repo: nexform-tech/litegrip-docs
     path: LiteGrip使用教程.pdf
@@ -101,6 +104,9 @@ files:
   LITEARM-SE-dh-parameters.pdf:
     repo: nexform-tech/litearm-docs
     path: LITEARM-SE-dh-parameters.pdf
+  LITEARM-SE-step-model.STEP:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-step-model.STEP
   arm-base-plate-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/base-plate-dimensions.pdf
@@ -146,3 +152,6 @@ files:
   holder-assembly.pdf:
     repo: nexform-tech/litegrip-docs
     path: drawings/holder-assembly.pdf
+  W1-Product-Manual.pdf:
+    repo: nexform-tech/w1-docs
+    path: W1-Product-Manual.pdf
