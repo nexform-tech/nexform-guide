@@ -191,6 +191,13 @@ The version column of a document table reads `V<version> · <YYYY-MM-DD>`. Take
 the version from the document itself; when it carries none, write `V1.0.0`. Date
 it the day it was uploaded, meaning the date its owning repository merged it.
 
+Every document belongs in both spaces. The Chinese page and the English page
+each get a row, and the two rows link the two editions of the same document: the
+Chinese file under its Chinese name, the English one under an ASCII name
+(`camera-bracket-guide.pdf` beside `相机支架安装使用方式.pdf`). A document that
+exists only in Chinese does not stop at the Chinese page — translate it, upload
+the translation to the owning repository, and add the row to the `en-` page.
+
 A page that references a file missing from `files/` fails the publish by design.
 Sync it instead of weakening the check.
 
