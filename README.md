@@ -67,8 +67,9 @@ Feishu:
 3. Open the pull request. CI publishes as the application. That machine needs no
    Feishu credentials and no OAuth.
 
-Feishu credentials are only needed to run `export.py`, `publish.py`,
-`sync_files.py`, or another API call locally:
+Feishu credentials are only needed to run `export.py`, `publish.py`, or another
+API call locally. `sync_files.py` is not one of them: it only reads GitHub, and
+the `GITHUB_TOKEN` it takes is optional — it raises the API rate limit.
 
 - `~/.config/feishu.env` holds the application ID and secret. Copy it over a
   secure channel, keep it readable only by its owner, and never commit it.

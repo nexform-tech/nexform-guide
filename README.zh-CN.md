@@ -54,7 +54,8 @@ NEXFORM 文档中心的唯一事实源，写给每一个要修改这些飞书页
 2. clone 仓库并用 `gh auth login` 登录，或配置 SSH key（origin 用的是 SSH 地址）。
 3. 开 pull request。CI 会以应用身份发布，那台机器不需要飞书凭据，也不需要 OAuth。
 
-只有在本机运行 `export.py`、`publish.py`、`sync_files.py` 或直接调 API 时才需要凭据：
+只有在本机运行 `export.py`、`publish.py` 或直接调 API 时才需要凭据。`sync_files.py`
+不在其列：它只读 GitHub，接收的 `GITHUB_TOKEN` 是可选的，仅用于提高 API 限额。
 
 - `~/.config/feishu.env`：应用 ID 与 secret。通过安全渠道复制，只对该用户可读，绝不提交。
 - `~/.config/feishu_user.json`：用户 access token，用于应用身份做不了的操作——创建或删除
