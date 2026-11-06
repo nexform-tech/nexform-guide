@@ -86,7 +86,7 @@ Python SDK 已发布到 PyPI（pip install litegrip-python）；其余组件目�
 | Isaac Sim 仿真 | [litegrip-isaacsim](https://github.com/nexform-tech/litegrip-isaacsim) | Isaac Sim 节点，可桥接真机 CAN |
 | 上位机 | [litegrip-studio](https://github.com/nexform-tech/litegrip-studio) | PyQt5 操作台，无硬件时跑内置仿真 |
 
-更多语言、仿真与具身生态见[《软件开发手册》](https://pcn44ymr6k43.feishu.cn/wiki/WvSiwg83vioGP5k5KfncDmWhnUf#doxcnKAyNNyS0fDPESUm0vfU1Dc)「其他语言与生态」一节。全部仓库见[GitHub 组织主页](https://github.com/nexform-tech)。与 LITEARM SE 机械臂配合使用时，LiteArm Studio 0.24.0 尚未包含夹爪面板，夹爪仍请使用 LiteGrip Studio 或 SDK 控制。
+更多语言、仿真与具身生态见[《软件开发手册》](https://pcn44ymr6k43.feishu.cn/wiki/WvSiwg83vioGP5k5KfncDmWhnUf#doxcnKAyNNyS0fDPESUm0vfU1Dc)「其他语言与生态」一节。全部仓库见[GitHub 组织主页](https://github.com/nexform-tech)。与 LITEARM SE 机械臂配合使用时，LiteArm Studio 已提供「夹爪」页（仅 Linux 版）：启用、开合、夹持与释放，并实时显示位置、力、力矩、温度，可做标定检查；Windows 版暂无此页，可用 LiteGrip Studio 或 SDK 控制。
 
 ## ☎️ 技术支持
 

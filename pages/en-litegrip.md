@@ -87,7 +87,7 @@ The Python SDK is published on PyPI (`pip install litegrip-python`); the other c
 | Isaac Sim simulation | [litegrip-isaacsim](https://github.com/nexform-tech/litegrip-isaacsim) | Isaac Sim node that can bridge the real CAN bus |
 | Host application | [litegrip-studio](https://github.com/nexform-tech/litegrip-studio) | PyQt5 console; runs the built-in simulation without hardware |
 
-See "Other languages and ecosystems" in the Software Development Manual (linked in the documentation table above) for more languages, simulation and embodied-AI support. All repositories are on the [GitHub organization page](https://github.com/nexform-tech). When used with a LITEARM SE arm, note that LiteArm Studio 0.24.0 does not include a gripper panel yet; control the gripper with LiteGrip Studio or the SDK.
+See "Other languages and ecosystems" in the Software Development Manual (linked in the documentation table above) for more languages, simulation and embodied-AI support. All repositories are on the [GitHub organization page](https://github.com/nexform-tech). When used with a LITEARM SE arm, LiteArm Studio provides a Gripper page in the Linux build: enable, open, close, grasp and release, with live position, force, torque and temperature readings and a calibration check. The Windows build has no such page yet; use LiteGrip Studio or the SDK there.
 
 ## ☎️ Technical support
 
