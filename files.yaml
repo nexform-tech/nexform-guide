@@ -76,14 +76,14 @@ files:
   LiteGrip夹持器装配体图纸.pdf:
     repo: nexform-tech/litegrip-docs
     path: drawings/holder-assembly.pdf
-  litearm-studio-0.24.0-windows-amd64.exe:
+  litearm-studio-windows-amd64.exe:
     repo: nexform-tech/litearm-studio
-    release: v0.24.0
-    asset: litearm-studio-0.24.0-windows-amd64.exe
-  litearm-studio_0.24.0_amd64.deb:
+    release: latest
+    asset: litearm-studio-*-windows-amd64.exe
+  litearm-studio_amd64.deb:
     repo: nexform-tech/litearm-studio
-    release: v0.24.0
-    asset: litearm-studio_0.24.0_amd64.deb
+    release: latest
+    asset: litearm-studio_*_amd64.deb
 
   # English editions
   LITEARM-SE-user-guide.pdf:
