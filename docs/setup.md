@@ -48,9 +48,11 @@ it committed something; do not edit anything under `files/` by hand.
 
 The repositories that own a file tell this one when it changes:
 
-- litearm-docs, litegrip-docs and litearm-setup dispatch on a push to `main`
-  that touches a PDF;
-- litearm-studio dispatches when a release is published.
+- litearm-docs, litegrip-docs, litearm-setup and w1-docs dispatch on a push to
+  `main` that touches a PDF; litearm-docs and w1-docs also watch `*.STEP` and
+  `*.step`, since the models are published the same way;
+- litearm-studio dispatches when a release is published, so a new installer is
+  copied as soon as its tag exists.
 
 Each runs `.github/workflows/notify-docs.yml`, which mints a short-lived token
 from the documentation GitHub App and posts a `docs-updated`
@@ -61,6 +63,13 @@ give every source repository `NEXFORM_APP_ID` and `NEXFORM_APP_PRIVATE_KEY`
 (either as repository secrets or as organization secrets limited to those
 repositories). Without them the sender fails and the nightly sync remains the
 only path, so add them before relying on the minutes-level latency.
+
+`w1-docs` is the one sender that guards the credentials: it checks for both
+secrets first and prints a notice instead of failing when they are missing, so a
+documentation push there is never a red build. It holds `NEXFORM_APP_ID` but not
+the private key — the organization secret is not yet shared with that repository,
+so w1-docs currently relies on the nightly sync. Adding the repository to the
+secret's access list is the whole fix; no workflow change is needed.
 
 ## 6. Export the pages
 

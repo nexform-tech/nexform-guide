@@ -11,8 +11,10 @@ assets/     ├─ publish workflow ──> Feishu docx blocks (in place)
 files/*.pdf ┘                         ▲
                                       │ replace_file / replace_image
 litearm-setup ──┐                     │
-litearm-docs  ──┼─ source sync ──> files/
-litegrip-docs ──┘   (copy + commit)
+litearm-docs  ──┤                     │
+litegrip-docs ──┼─ source sync ──> files/
+w1-docs       ──┤   (copy + commit)   │
+litearm-studio ┘ (release assets)     │
 ```
 
 `scripts/export.py` runs the same mapping in reverse today: it reads the Feishu
@@ -25,8 +27,9 @@ workflow runs it on `main`.
    release assets, and commits the changed copies. It runs nightly, on demand,
    and on a `docs-updated` `repository_dispatch`. The source repositories send
    that event from their own `.github/workflows/notify-docs.yml`: litearm-docs,
-   litegrip-docs and litearm-setup when a push to `main` touches a PDF, and
-   litearm-studio when a release is published. Each sender mints a short-lived
+   litegrip-docs, litearm-setup and w1-docs when a push to `main` touches a PDF
+   (litearm-docs and w1-docs also watch STEP models), and litearm-studio when a
+   release is published. Each sender mints a short-lived
    GitHub App installation token, so a new PDF reaches Feishu within minutes; the
    nightly run is the fallback when an event is missed. When the sync commits a
    changed copy it dispatches `Publish`, because GitHub starts no workflow for a
