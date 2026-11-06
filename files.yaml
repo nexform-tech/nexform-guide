@@ -61,6 +61,9 @@ files:
   相机支架安装使用方式.pdf:
     repo: nexform-tech/litearm-docs
     path: 相机支架安装使用方式.pdf
+  camera-bracket-guide.pdf:
+    repo: nexform-tech/litearm-docs
+    path: camera-bracket-guide.pdf
   NEXFORM_W1产品说明书.pdf:
     repo: nexform-tech/w1-docs
     path: NEXFORM_W1产品说明书.pdf
