@@ -5,14 +5,30 @@
 # known parent. The page files are created by the export step; entries below
 # define the map the publisher will use.
 #
-# The first four entries are the Chinese space; the `en-` entries are the
-# English space, one page per node, mirroring the same tree.
+# The first seven entries are the Chinese space; the `en-` entries are the
+# English space, one page per node, mirroring the same tree: index, the three
+# product-line hubs, then one page per product.
 pages:
   - key: index
     title: NEXFORM 文档中心
     file: pages/index.md
     doc_id: Sfntd1709obWjSxMPH8cNWdInyg
     wiki_node: R5z5w4Ueqizz7Ykdet4cUdp7n5b
+  - key: arm
+    title: 机械臂相关文档
+    file: pages/arm.md
+    doc_id: Qt8EduJV5olFErxVLVXcF2UynZd
+    wiki_node: POKMwGyC5i6njYkQ4oRcmuPVnle
+  - key: gripper
+    title: 夹爪相关文档
+    file: pages/gripper.md
+    doc_id: WcsddRkphouhavx18WBcsHQtnWb
+    wiki_node: HFOjwcPhMiQaV7kr99LceTkWn2f
+  - key: wheeled
+    title: 轮式机器人相关文档
+    file: pages/wheeled.md
+    doc_id: CbQudWsNwouT3Wx7VaycKYfrndg
+    wiki_node: IAXjwLScIiDQvjkZuBQcl6SPnim
   - key: litearm-se
     title: LITEARM SE
     file: pages/litearm-se.md
