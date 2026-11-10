@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from sync_files import pick_asset, validate  # noqa: E402
+from sync_files import pick_asset, source_url, validate  # noqa: E402
 
 
 class ValidateTest(unittest.TestCase):
@@ -46,6 +46,27 @@ class ValidateTest(unittest.TestCase):
 
 def asset(name, url="u"):
     return {"name": name, "url": url}
+
+
+class SourceUrlTest(unittest.TestCase):
+    """A path entry is fetched from raw, which returns the blob unchanged.
+
+    The contents API re-encodes a blob that is not valid UTF-8 as UTF-8 of its
+    Latin-1 reading — a STEP export whose header carries a GBK part name came
+    back 228 bytes longer than the file in the repository, and the sync
+    committed it.
+    """
+
+    def test_a_path_entry_uses_raw(self):
+        url = source_url({"repo": "o/r", "path": "drawings/a b.pdf"})
+        self.assertEqual(
+            "https://raw.githubusercontent.com/o/r/main/drawings/a%20b.pdf", url)
+
+    def test_a_chinese_path_is_percent_encoded(self):
+        url = source_url({"repo": "o/r", "path": "立式立柱模型文件.STEP"})
+        self.assertTrue(url.endswith("/o/r/main/" +
+                                     "%E7%AB%8B%E5%BC%8F%E7%AB%8B%E6%9F%B1"
+                                     "%E6%A8%A1%E5%9E%8B%E6%96%87%E4%BB%B6.STEP"))
 
 
 class PickAssetTest(unittest.TestCase):
