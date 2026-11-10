@@ -28,6 +28,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.github.com"
+RAW = "https://raw.githubusercontent.com"
 MANIFEST = os.path.join(ROOT, "files.yaml")
 
 
@@ -93,13 +94,26 @@ def pick_asset(name, spec, assets):
                         ", ".join(item["name"] for item in matches)))
 
 
+def source_url(spec):
+    """The URL that serves the bytes a `path` entry names, at `main`.
+
+    This is raw.githubusercontent.com, not the contents API. The contents API
+    hands a blob back as text when the path looks like text, and re-encodes
+    anything that is not valid UTF-8: every high byte becomes the two-byte
+    UTF-8 spelling of the same Latin-1 code point. A SolidWorks STEP export
+    carries the part name in its header in the system code page — 总装配体 as
+    GBK, which is not UTF-8 — so the API returned it mangled and 228 bytes
+    longer than the file in the repository, without an error. Raw serves the
+    blob and nothing else.
+    """
+    return "%s/%s/main/%s" % (RAW, spec["repo"], urllib.parse.quote(spec["path"]))
+
+
 def fetch(name, spec, token):
     """Return the bytes a manifest entry points at."""
     repo = spec["repo"]
     if spec.get("path"):
-        path = urllib.parse.quote(spec["path"])
-        return _fetch("%s/repos/%s/contents/%s?ref=main" % (API, repo, path),
-                      "application/vnd.github.raw", token)
+        return _fetch(source_url(spec), "application/octet-stream", token)
     if spec["release"] == "latest":
         url = "%s/repos/%s/releases/latest" % (API, repo)
     else:
