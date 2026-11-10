@@ -31,6 +31,12 @@ files:
   机械臂step模型.STEP:
     repo: nexform-tech/litearm-docs
     path: LITEARM-SE-step-model.STEP
+  立式立柱模型文件.STEP:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-column-model.STEP
+  立式立柱总装配体外轮廓尺寸图.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/column-assembly-dimensions.pdf
   机械臂专用安装底板尺寸.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/base-plate-dimensions.pdf
@@ -113,6 +119,12 @@ files:
   LITEARM-SE-step-model.STEP:
     repo: nexform-tech/litearm-docs
     path: LITEARM-SE-step-model.STEP
+  LITEARM-SE-column-model.STEP:
+    repo: nexform-tech/litearm-docs
+    path: LITEARM-SE-column-model.STEP
+  column-assembly-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/column-assembly-dimensions.pdf
   arm-base-plate-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/base-plate-dimensions.pdf
