@@ -26,6 +26,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import stamp_table
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
@@ -128,7 +130,7 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def sync(entries, token="", dry_run=False, only=None):
+def sync(entries, token="", dry_run=False, only=None, stamp_tables=True):
     """Download every entry and write the ones whose bytes changed."""
     updated = unchanged = 0
     for name, spec in entries.items():
@@ -149,6 +151,12 @@ def sync(entries, token="", dry_run=False, only=None):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as handle:
                 handle.write(data)
+            # The copy changed, so the version · date cell of every table row
+            # that links it is stale. Rewrite it from the new cover and the
+            # source's last commit; the workflow commits `files` and `pages`
+            # together.
+            if stamp_tables:
+                stamp_table.stamp(ROOT, name, spec, token)
     return updated, unchanged
 
 

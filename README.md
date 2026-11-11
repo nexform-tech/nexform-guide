@@ -13,7 +13,7 @@ page changes.
 | --- | --- | --- |
 | CI | every pull request and every push to `main` | lints Markdown and runs the offline script tests |
 | Publish | a push to `main` touching `pages/`, `assets/`, `files/`, `feishu_docs.yaml`, or the workflow itself; manual run with an optional dry run | writes the Markdown into the Feishu documents in place, then reads them back |
-| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs, models and installers from the repositories that own them into `files/`, commits the copies, and starts `Publish` when something changed |
+| Sync files | nightly at 03:00, manual run, or a `docs-updated` repository dispatch | copies changed PDFs, models and installers from the repositories that own them into `files/`, stamps their document-table version · date cells, commits the copies and cells, and starts `Publish` when something changed |
 | Release | every push to `main` | semantic-release tags a release from the commit message |
 
 A PDF reaches Feishu within minutes of its owning repository merging it: that
@@ -187,9 +187,14 @@ To add a new PDF:
 3. Add the line `📎 [<name>](files/<name>)` to the page, in a paragraph or a new
    table row, and open the pull request. The publisher creates the file block.
 
-The version column of a document table reads `V<version> · <YYYY-MM-DD>`. Take
-the version from the document itself; when it carries none, write `V1.0.0`. Date
-it the day it was uploaded, meaning the date its owning repository merged it.
+The version column of a document table reads `V<version> · <YYYY-MM-DD>`, and
+the sync writes it: the version is the one printed on the file's own cover
+(`版本：V1.1`, `Version 1.1`), the date is the Beijing date of the last commit
+that touched the file in its owning repository. A file without a version on it —
+a drawing, a STEP model — keeps the version already in the cell and only has its
+date updated. Do not edit the cell by hand; `scripts/sync_files.py` rewrites it
+whenever it copies new bytes, and `python3 scripts/stamp_table.py` restamps every
+row on demand.
 
 Every document belongs in both spaces. The Chinese page and the English page
 each get a row, and the two rows link the two editions of the same document: the

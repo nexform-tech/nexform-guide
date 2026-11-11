@@ -52,22 +52,22 @@ Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verif
 
 | **Document** | **About** | **Version · Date** | **PDF** |
 | --- | --- | --- | --- |
-| Arm user guide | Unpacking, desktop and column mounting, end-effector mounting, electrical connection, software installation and activation | V1.1 · 2026-11-04 | 📎 [LITEARM-SE-user-guide.pdf](files/LITEARM-SE-user-guide.pdf) |
+| Arm user guide | Unpacking, desktop and column mounting, end-effector mounting, electrical connection, software installation and activation | V1.1 · 2026-11-11 | 📎 [LITEARM-SE-user-guide.pdf](files/LITEARM-SE-user-guide.pdf) |
 | Product manual | Hardware, technical specifications, safety notices, FAQ | V1.0.4 · 2026-10-16 | 📎 [LITEARM-SE-product-manual.pdf](files/LITEARM-SE-product-manual.pdf) |
 | Software development manual | Python / C++ / ROS 2 SDKs, simulation, status and error codes | V1.0.4 · 2026-10-16 | 📎 [LITEARM-SE-software-development-manual.pdf](files/LITEARM-SE-software-development-manual.pdf) |
-| End connector drawing | Dimensional drawing of the new end connector (L1-Z1-08-1-B1), 6061 aluminium | V1.0 · 2026-11-02 | 📎 [LITEARM-SE-end-connector-drawing.pdf](files/LITEARM-SE-end-connector-drawing.pdf) |
-| DH parameters | Modified DH (Craig/MDH) convention, seven-joint parameter table and transforms | V1.0 · 2026-11-02 | 📎 [LITEARM-SE-dh-parameters.pdf](files/LITEARM-SE-dh-parameters.pdf) |
-| Arm base plate dimensions | Base plate outline, M5/M4 hole pattern, 6061 material callout | V1.0 · 2026-11-03 | 📎 [arm-base-plate-dimensions.pdf](files/arm-base-plate-dimensions.pdf) |
-| Mounting flange hole pattern | Hole pattern and dimensions of the arm end flange | V1.0 · 2026-11-02 | 📎 [mounting-flange-dimensions.pdf](files/mounting-flange-dimensions.pdf) |
-| End mounting dimensions | End-effector interface with the 3.4 / 6.6 mm slot dimensions | V1.0 · 2026-11-02 | 📎 [end-mounting-dimensions.pdf](files/end-mounting-dimensions.pdf) |
-| Working envelope and angles | Seven-axis working envelope with ±90° / ±100° angle callouts | V1.0 · 2026-11-03 | 📎 [workspace-envelope.pdf](files/workspace-envelope.pdf) |
-| Drooping pose envelope | Range of motion and envelope in the drooping pose | V1.0 · 2026-11-03 | 📎 [drooping-envelope.pdf](files/drooping-envelope.pdf) |
-| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-02 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
-| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-02 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
-| O6 dexterous hand dimensions | Outline dimensions and 4-M3 mounting holes of the O6 hand | V1.0 · 2026-11-03 | 📎 [o6-hand-dimensions.pdf](files/o6-hand-dimensions.pdf) |
-| Lingxin dexterous hand dimensions | Outline dimensions of the Lingxin hand as mounted on the arm | V1.0 · 2026-11-02 | 📎 [lingxin-hand-dimensions.pdf](files/lingxin-hand-dimensions.pdf) |
-| Arm STEP model | Whole-arm STEP 3D model | V1.0 · 2026-11-04 | 📎 [LITEARM-SE-step-model.STEP](files/LITEARM-SE-step-model.STEP) |
-| Camera bracket guide | Mounting the camera bracket on the gripper or holder, and on the column | V1.0.0 · 2026-11-06 | 📎 [camera-bracket-guide.pdf](files/camera-bracket-guide.pdf) |
+| End connector drawing | Dimensional drawing of the new end connector (L1-Z1-08-1-B1), 6061 aluminium | V1.0 · 2026-11-03 | 📎 [LITEARM-SE-end-connector-drawing.pdf](files/LITEARM-SE-end-connector-drawing.pdf) |
+| DH parameters | Modified DH (Craig/MDH) convention, seven-joint parameter table and transforms | V1.0 · 2026-11-05 | 📎 [LITEARM-SE-dh-parameters.pdf](files/LITEARM-SE-dh-parameters.pdf) |
+| Arm base plate dimensions | Base plate outline, M5/M4 hole pattern, 6061 material callout | V1.0 · 2026-11-04 | 📎 [arm-base-plate-dimensions.pdf](files/arm-base-plate-dimensions.pdf) |
+| Mounting flange hole pattern | Hole pattern and dimensions of the arm end flange | V1.0 · 2026-11-04 | 📎 [mounting-flange-dimensions.pdf](files/mounting-flange-dimensions.pdf) |
+| End mounting dimensions | End-effector interface with the 3.4 / 6.6 mm slot dimensions | V1.0 · 2026-11-04 | 📎 [end-mounting-dimensions.pdf](files/end-mounting-dimensions.pdf) |
+| Working envelope and angles | Seven-axis working envelope with ±90° / ±100° angle callouts | V1.0 · 2026-11-04 | 📎 [workspace-envelope.pdf](files/workspace-envelope.pdf) |
+| Drooping pose envelope | Range of motion and envelope in the drooping pose | V1.0 · 2026-11-04 | 📎 [drooping-envelope.pdf](files/drooping-envelope.pdf) |
+| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-04 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
+| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-04 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
+| O6 dexterous hand dimensions | Outline dimensions and 4-M3 mounting holes of the O6 hand | V1.0 · 2026-11-04 | 📎 [o6-hand-dimensions.pdf](files/o6-hand-dimensions.pdf) |
+| Lingxin dexterous hand dimensions | Outline dimensions of the Lingxin hand as mounted on the arm | V1.0 · 2026-11-04 | 📎 [lingxin-hand-dimensions.pdf](files/lingxin-hand-dimensions.pdf) |
+| Arm STEP model | Whole-arm STEP 3D model | V1.0 · 2026-11-06 | 📎 [LITEARM-SE-step-model.STEP](files/LITEARM-SE-step-model.STEP) |
+| Camera bracket guide | Mounting the camera bracket on the gripper or holder, and on the column | V1.0.0 · 2026-11-09 | 📎 [camera-bracket-guide.pdf](files/camera-bracket-guide.pdf) |
 | Column STEP model | Whole-column STEP 3D model of the vertical column the arm mounts on | V1.0.0 · 2026-11-10 | 📎 [LITEARM-SE-column-model.STEP](files/LITEARM-SE-column-model.STEP) |
 | Column assembly dimensions | Overall outline dimensions and mounting hole positions of the column assembly | V1.0.0 · 2026-11-10 | 📎 [column-assembly-dimensions.pdf](files/column-assembly-dimensions.pdf) |
 

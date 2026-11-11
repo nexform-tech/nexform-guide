@@ -24,7 +24,12 @@ workflow runs it on `main`.
 
 1. **source sync** (`scripts/sync_files.py`, `.github/workflows/sync-files.yml`)
    copies the files listed in `files.yaml` from the owning repositories, or from
-   release assets, and commits the changed copies. It runs nightly, on demand,
+   release assets, and commits the changed copies. When a copy changes it also
+   runs `scripts/stamp_table.py`, which rewrites the `版本 · 日期` cell of every
+   page row that links the file: the version comes from the file's cover
+   (`版本：V1.1`, `Version 1.1`; a file with none keeps the cell's version), the
+   date from the last commit that touched the file in its owning repository, in
+   Beijing time. Pages change in the same commit as the copies. The sync runs nightly, on demand,
    and on a `docs-updated` `repository_dispatch`. The source repositories send
    that event from their own `.github/workflows/notify-docs.yml`: litearm-docs,
    litegrip-docs, litearm-setup and w1-docs when a push to `main` touches a PDF

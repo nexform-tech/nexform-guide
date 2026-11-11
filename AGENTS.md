@@ -223,6 +223,18 @@ one source. The owning repositories no longer write to Feishu themselves: a PDF
 change reaches Feishu through the nightly sync and the `Publish` run it
 triggers.
 
+Every row of a document table carries a `版本 · 日期` cell, and the sync writes
+it — never a human. `scripts/stamp_table.py` reads the version from the file's
+own cover (`版本：V1.1`, `Version 1.1`) and the date from the last commit that
+touched the file in its owning repository, in Beijing time. A file with no
+version on its cover — a drawing, a STEP model — keeps the version already in
+the cell and only has its date updated. `scripts/sync_files.py` stamps the rows
+of every file whose bytes it rewrote; run `python3 scripts/stamp_table.py` to
+restamp every row, for example after a large migration. Hand-editing the cell is
+useless: the next sync overwrites it. The owning repository's build stamps the
+cover date it prints (the LITEARM SE guides fill in `@COVERDATE_ZH@` /
+`@COVERDATE_EN@` at build time), so the cover and the table agree.
+
 ### Publishing and secrets
 
 - Publish with `--dry-run` first and check the planned actions. Run a real publish
