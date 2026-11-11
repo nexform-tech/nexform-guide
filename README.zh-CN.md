@@ -11,7 +11,7 @@ NEXFORM 文档中心的唯一事实源，写给每一个要修改这些飞书页
 | --- | --- | --- |
 | CI | 每个 pull request、每次 push 到 `main` | 检查 Markdown，运行离线脚本测试 |
 | Publish | push 到 `main` 且改动 `pages/`、`assets/`、`files/`、`feishu_docs.yaml` 或自身；也可手动运行并勾选 dry run | 原地写入飞书文档，然后回读核对 |
-| Sync files | 每天 03:00、手动运行，或收到 `docs-updated` 的 repository dispatch | 从拥有文件的仓库复制变化的 PDF 与安装包到 `files/` 并提交，有变化时触发 `Publish` |
+| Sync files | 每天 03:00、手动运行，或收到 `docs-updated` 的 repository dispatch | 从拥有文件的仓库复制变化的 PDF 与安装包到 `files/`，同时把文档表的「版本 · 日期」按封面和源仓库最后一次提交改好，一起提交，有变化时触发 `Publish` |
 | Release | 每次 push 到 `main` | semantic-release 按 commit 信息打 tag 发版 |
 
 源仓库合并 PDF 后约几分钟就能到飞书：该仓库的 `notify-docs.yml` 通知本仓库同步，同步
@@ -148,8 +148,11 @@ CI 发布也不会出现在署名里；只有用他/她自己的 user token 重�
 3. 在页面里加一行 `📎 [<文件名>](files/<文件名>)`（放在正文或表格新行里），开 pull request。
    发布器会自动创建文件块。
 
-文档表的版本列写成 `V<版本> · <YYYY-MM-DD>`。版本按文档本身写；文档没有版本号的写
-`V1.0.0`，日期写上传那天，也就是拥有它的仓库合并它的日期。
+文档表的版本列写成 `V<版本> · <YYYY-MM-DD>`，而且由同步脚本自动写：版本取文件封面
+上印的那个（`版本：V1.1`、`Version 1.1`），日期取拥有它的仓库里最后一次改动该文件的
+提交日期（北京时间）。图纸、STEP 这类封面上没有版本号的文件，版本沿用单元格里现有的
+值，只更新日期。**不要手改这一列**——`scripts/sync_files.py` 每次复制到新内容都会重写，
+要手动整表刷新就运行 `python3 scripts/stamp_table.py`。
 
 每份文档两个空间都要有。中文页和英文页各加一行，两行指向同一份文档的两个版本：中文文件
 用中文名，英文文件用 ASCII 名（如 `camera-bracket-guide.pdf` 对应

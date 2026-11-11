@@ -59,14 +59,14 @@ The full procedure is in the Usage Tutorial, linked in the documentation table b
 
 | **Document** | **About** | **Version · Date** | **PDF** |
 | --- | --- | --- | --- |
-| Usage tutorial | Unpacking, gripper and holder mounting, electrical connection, software installation and first use | V1.0.3 · 2026-11-05 | 📎 [LiteGrip-Usage-Tutorial.pdf](files/LiteGrip-Usage-Tutorial.pdf) |
+| Usage tutorial | Unpacking, gripper and holder mounting, electrical connection, software installation and first use | V1.0.3 · 2026-11-06 | 📎 [LiteGrip-Usage-Tutorial.pdf](files/LiteGrip-Usage-Tutorial.pdf) |
 | Product manual | Hardware, technical specifications, use and maintenance, FAQ | V1.3.0 · 2026-11-05 | 📎 [LiteGrip-Product-Manual.pdf](files/LiteGrip-Product-Manual.pdf) |
 | Software development manual | Python / C++ / ROS 2 SDKs, simulation, CAN protocol | V1.2.0 · 2026-11-05 | 📎 [LiteGrip-Software-Development-Manual.pdf](files/LiteGrip-Software-Development-Manual.pdf) |
-| LiteGrip Studio operation manual | Installation, interface, automatic calibration, command-line options | V1.0.1 · 2026-11-03 | 📎 [LiteGrip-Studio-Operation-Manual.pdf](files/LiteGrip-Studio-Operation-Manual.pdf) |
+| LiteGrip Studio operation manual | Installation, interface, automatic calibration, command-line options | V1.0.1 · 2026-11-05 | 📎 [LiteGrip-Studio-Operation-Manual.pdf](files/LiteGrip-Studio-Operation-Manual.pdf) |
 | Gripper assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [gripper-assembly.pdf](files/gripper-assembly.pdf) |
 | Holder assembly drawing | Two-dimensional assembly drawing with outline dimensions and the 2-M3 mounting holes | V1.0 · 2026-10-22 | 📎 [holder-assembly.pdf](files/holder-assembly.pdf) |
-| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-02 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
-| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-02 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
+| Dimensions with the gripper mounted | Outline dimensions of the arm with the LiteGrip gripper mounted | V1.0 · 2026-11-04 | 📎 [arm-with-gripper-dimensions.pdf](files/arm-with-gripper-dimensions.pdf) |
+| Dimensions with the holder mounted | Outline dimensions of the arm with the LiteGrip holder mounted | V1.0 · 2026-11-04 | 📎 [arm-with-holder-dimensions.pdf](files/arm-with-holder-dimensions.pdf) |
 
 These PDFs are generated from the source documents on each repository's `main` branch; the history is in that repository's commits.
 
