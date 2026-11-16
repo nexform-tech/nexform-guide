@@ -9,7 +9,7 @@ image_layout: 720x428; 720x428; 354x354
 
 # LITEARM SE
 
-LITEARM SE 是 NEXFORM ROBOTICS 的 7 自由度轻量级协作机械臂：本体 5.6 kg，工作半径 650 mm，重复定位精度 ±0.1 mm，有效负载 3 kg（最大 5 kg）。机械臂由板载控制板统一驱动，上位机通过一根 USB 线直连；支持 Python / C++ SDK、ROS 2、URDF 与 PyBullet / MuJoCo 仿真，适用于科研教育、AI 算法验证与轻量级自动化场景。
+LITEARM SE 是 NEXFORM ROBOTICS 的 7 自由度轻量级协作机械臂：本体 5.6 kg，工作半径 650 mm，重复定位精度 ±0.1 mm，有效负载 3 kg（最大 5 kg）。机械臂由板载控制板统一驱动，上位机通过一根 USB 线直连；支持 Python / C++ SDK、ROS 2、URDF 与 PyBullet / MuJoCo / Isaac Sim 仿真，适用于科研教育、AI 算法验证与轻量级自动化场景。
 
 ## 🚀 30 分钟跑通
 

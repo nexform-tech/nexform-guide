@@ -9,7 +9,7 @@ image_layout: 720x428; 720x428; 354x354
 
 # LITEARM SE
 
-LITEARM SE is NEXFORM ROBOTICS' seven-degree-of-freedom lightweight collaborative arm: 5.6 kg of its own weight, 650 mm reach, ±0.1 mm repeatability and a 3 kg payload (5 kg maximum). The arm is driven entirely by its on-board control board, and the host computer connects over a single USB cable. It supports the Python and C++ SDKs, ROS 2, URDF and PyBullet / MuJoCo simulation, for research and education, AI algorithm validation and lightweight automation.
+LITEARM SE is NEXFORM ROBOTICS' seven-degree-of-freedom lightweight collaborative arm: 5.6 kg of its own weight, 650 mm reach, ±0.1 mm repeatability and a 3 kg payload (5 kg maximum). The arm is driven entirely by its on-board control board, and the host computer connects over a single USB cable. It supports the Python and C++ SDKs, ROS 2, URDF and PyBullet / MuJoCo / Isaac Sim simulation, for research and education, AI algorithm validation and lightweight automation.
 
 ## 🚀 30-minute path
 
