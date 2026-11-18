@@ -53,8 +53,8 @@ USB 连接 → 顶栏“已连接” → 设置 → 授权激活 → 填表提�
 | **文档** | **简介** | **版本 · 日期** | **PDF** |
 | --- | --- | --- | --- |
 | 机械臂使用教程 | 开箱清点、桌面/立柱安装、末端工具安装、电气连接、软件安装与激活 | V1.1 · 2026-11-11 | 📎 [LITEARM-SE机械臂使用教程.pdf](files/LITEARM-SE机械臂使用教程.pdf) |
-| 产品手册 | 硬件组成、技术规格、安全须知、常见问题 | V1.0.4 · 2026-10-16 | 📎 [LITEARM_SE产品手册.pdf](files/LITEARM_SE产品手册.pdf) |
-| 软件开发手册 | Python / C++ / ROS 2 SDK、仿真、状态与报错 | V1.0.4 · 2026-10-16 | 📎 [LITEARM SE软件开发手册.pdf](<files/LITEARM SE软件开发手册.pdf>) |
+| 产品手册 | 硬件组成、技术规格、安全须知、常见问题 | V1.0.4 · 2026-11-18 | 📎 [LITEARM_SE产品手册.pdf](files/LITEARM_SE产品手册.pdf) |
+| 软件开发手册 | Python / C++ / ROS 2 SDK、仿真、状态与报错 | V1.0.4 · 2026-11-18 | 📎 [LITEARM SE软件开发手册.pdf](<files/LITEARM SE软件开发手册.pdf>) |
 | 末端连接件图纸 | 新版末端连接件（L1-Z1-08-1-B1）二维图纸，6061 铝合金 | V1.0 · 2026-11-03 | 📎 [LITEARM-SE末端连接件图纸.pdf](files/LITEARM-SE末端连接件图纸.pdf) |
 | DH 参数 | 改进 DH（Craig/MDH）约定、七关节参数表与坐标变换 | V1.0 · 2026-11-03 | 📎 [LITEARM-SE DH参数.pdf](<files/LITEARM-SE DH参数.pdf>) |
 | 机械臂专用安装底板尺寸 | 安装底板外形、M5/M4 孔位与 6061 材质标注 | V1.0 · 2026-11-04 | 📎 [机械臂专用安装底板尺寸.pdf](files/机械臂专用安装底板尺寸.pdf) |
