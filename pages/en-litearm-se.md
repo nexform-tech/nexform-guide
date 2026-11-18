@@ -91,7 +91,7 @@ LiteArm Studio is downloaded and installed in step 2 above; [GitHub Releases](ht
 | Tools and setup | [litearm-setup](https://github.com/nexform-tech/litearm-setup) / [litearm-benchmark](https://github.com/nexform-tech/litearm-benchmark) | Installation guide, benchmarks and torque estimation evaluation |
 | Host application source | [litearm-studio](https://github.com/nexform-tech/litearm-studio) | LiteArm Studio |
 | Documentation source | [litearm-docs](https://github.com/nexform-tech/litearm-docs) | Sources of the product manual and the software development manual |
-| URDF models | [litearm-description](https://github.com/nexform-tech/litearm-description) | URDF and meshes, including the end connector STEP file |
+| URDF models | [litearm-description · SE](https://github.com/nexform-tech/litearm-description/tree/main/SE/litearm_description) | Shelled URDF and STL meshes |
 
 More languages, simulation and embodied-AI ecosystems (PyBullet / MuJoCo / Isaac Sim / LeRobot and others) are covered in section 2.4 of the Software Development Manual. All repositories are on the [GitHub organization page](https://github.com/nexform-tech).
 
