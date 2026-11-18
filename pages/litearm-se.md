@@ -89,7 +89,7 @@ LiteArm Studio 的下载与安装见上方第 2 步；所有版本以 [GitHub Re
 | 工具与安装 | [litearm-setup](https://github.com/nexform-tech/litearm-setup) / [litearm-benchmark](https://github.com/nexform-tech/litearm-benchmark) | 安装指南、基准测试与力矩估计评估 |
 | 上位机源码 | [litearm-studio](https://github.com/nexform-tech/litearm-studio) | LiteArm Studio |
 | 文档源仓库 | [litearm-docs](https://github.com/nexform-tech/litearm-docs) | 产品手册与软件开发手册源文件 |
-| URDF 模型 | [litearm-description · SE](https://github.com/nexform-tech/litearm-description/tree/main/SE/litearm_description) | 带外壳的 URDF 与 STL meshes |
+| URDF 模型 | [litearm-description · SE](https://github.com/nexform-tech/litearm-description/tree/main/SE/litearm_description) | URDF 与 STL meshes |
 
 更多语言、仿真与具身生态（PyBullet / MuJoCo / Isaac Sim / LeRobot 等）见《软件开发手册》第 2.4 节。全部仓库见 [GitHub 组织主页](https://github.com/nexform-tech)。
 
