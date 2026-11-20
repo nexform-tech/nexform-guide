@@ -70,6 +70,7 @@ Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verif
 | Camera bracket guide | Mounting the camera bracket on the gripper or holder, and on the column | V1.0.0 · 2026-11-09 | 📎 [camera-bracket-guide.pdf](files/camera-bracket-guide.pdf) |
 | Column STEP model | Whole-column STEP 3D model of the vertical column the arm mounts on | V1.0.0 · 2026-11-10 | 📎 [LITEARM-SE-column-model.STEP](files/LITEARM-SE-column-model.STEP) |
 | Column assembly dimensions | Overall outline dimensions and mounting hole positions of the column assembly | V1.0.0 · 2026-11-10 | 📎 [column-assembly-dimensions.pdf](files/column-assembly-dimensions.pdf) |
+| STM32 dimensions | Outline dimensions, mounting holes and cut-outs of the STM32 assembly | V1.0 · 2026-11-20 | 📎 [stm32-dimensions.pdf](files/stm32-dimensions.pdf) |
 
 These PDFs are generated from the source documents on each repository's `main` branch; the history is in that repository's commits.
 
