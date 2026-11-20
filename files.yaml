@@ -64,6 +64,9 @@ files:
   灵心巧手尺寸.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/lingxin-hand-dimensions.pdf
+  STM32规格图.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/stm32-dimensions.pdf
   相机支架安装使用方式.pdf:
     repo: nexform-tech/litearm-docs
     path: 相机支架安装使用方式.pdf
@@ -152,6 +155,9 @@ files:
   lingxin-hand-dimensions.pdf:
     repo: nexform-tech/litearm-docs
     path: drawings/lingxin-hand-dimensions.pdf
+  stm32-dimensions.pdf:
+    repo: nexform-tech/litearm-docs
+    path: drawings/stm32-dimensions.pdf
   LiteGrip-Usage-Tutorial.pdf:
     repo: nexform-tech/litegrip-docs
     path: LiteGrip-Usage-Tutorial.pdf
