@@ -52,7 +52,7 @@ Console → Enable → Home → jog J1 at 10–20% speed → press STOP to verif
 
 | **Document** | **About** | **Version · Date** | **PDF** |
 | --- | --- | --- | --- |
-| Arm user guide | Unpacking, desktop and column mounting, end-effector mounting, electrical connection, software installation and activation | V1.2 · 2026-11-27 | 📎 [LITEARM-SE-user-guide.pdf](files/LITEARM-SE-user-guide.pdf) |
+| Arm user guide | Unpacking, desktop and column mounting, end-effector mounting, electrical connection, software installation and activation | V1.2 · 2026-11-30 | 📎 [LITEARM-SE-user-guide.pdf](files/LITEARM-SE-user-guide.pdf) |
 | Product manual | Hardware, technical specifications, safety notices, FAQ | V1.0.4 · 2026-11-18 | 📎 [LITEARM-SE-product-manual.pdf](files/LITEARM-SE-product-manual.pdf) |
 | Software development manual | Python / C++ / ROS 2 SDKs, simulation, status and error codes | V1.0.4 · 2026-11-18 | 📎 [LITEARM-SE-software-development-manual.pdf](files/LITEARM-SE-software-development-manual.pdf) |
 | End connector drawing | Dimensional drawing of the new end connector (L1-Z1-08-1-B1), 6061 aluminium | V1.0 · 2026-11-03 | 📎 [LITEARM-SE-end-connector-drawing.pdf](files/LITEARM-SE-end-connector-drawing.pdf) |
